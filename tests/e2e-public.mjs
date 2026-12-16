@@ -29,21 +29,30 @@ try {
   assert.ok(await cards.count() > 0, "El catálogo público debe mostrar productos reales de Neon QA.");
 
   // Verify public product images load and remain canvas-readable for Instagram exports.
-  const imageCheck = await page.evaluate(async () => {
-    const image = [...document.querySelectorAll("#product-grid .product-card img")].find(img => img.complete && img.naturalWidth > 0);
-    if (!image) return { loaded: false, canvasReadable: false };
+  const firstImage = page.locator("#product-grid .product-card img").first();
+  await firstImage.evaluate(img => { img.loading = "eager"; });
+  await firstImage.scrollIntoViewIfNeeded();
+  const imageCheck = await firstImage.evaluate(async img => {
+    if (!img.complete) {
+      await new Promise(resolve => {
+        img.addEventListener("load", resolve, { once: true });
+        img.addEventListener("error", resolve, { once: true });
+        setTimeout(resolve, 20000);
+      });
+    }
+    if (!img.naturalWidth) return { loaded: false, canvasReadable: false, src: img.currentSrc || img.src, complete: img.complete };
     const probe = new Image();
     probe.crossOrigin = "anonymous";
-    probe.src = image.src;
+    probe.src = img.currentSrc || img.src;
     try {
       await new Promise((resolve, reject) => { probe.onload = resolve; probe.onerror = reject; });
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 2;
       canvas.getContext("2d").drawImage(probe, 0, 0, 2, 2);
       canvas.toDataURL("image/png");
-      return { loaded: true, canvasReadable: true, src: image.src };
+      return { loaded: true, canvasReadable: true, src: probe.src };
     } catch (error) {
-      return { loaded: true, canvasReadable: false, reason: String(error), src: image.src };
+      return { loaded: true, canvasReadable: false, reason: String(error), src: probe.src };
     }
   });
   assert.ok(imageCheck.loaded, "Las fotografías públicas del catálogo deben cargar.");
