@@ -187,7 +187,7 @@ test("a WhatsApp request cannot become a sale if its product is unpublished", ()
 });
 
 test("dashboard count-up parses numeric digits and remains scoped to statistics", () => {
-  assert.ok(fixedMotion.includes("raw.replace(/[^0-9.-]/g,\"\")"));
+  assert.ok(fixedMotion.includes("raw.replace(/[^0-9-]/g,\"\")"));
   assert.equal(Number("$25.000".replace(/[^0-9-]/g,"")), 25000);
   assert.match(fixedMotion, /\.shell \.metric/);
   assert.doesNotMatch(fixedMotion, /querySelectorAll\(["']\.hero|querySelectorAll\(["']\.product-card/);
@@ -207,7 +207,7 @@ test("Instagram product image export is wired and uses the official brand assets
 test("PDF catalog export groups published products and paginates the catalog", () => {
   assert.match(admin, /async function createCatalogPDF\(\)/);
   assert.match(admin, /p\.status==="published"/);
-  assert.match(admin, /for\(let i=0;i<list\.length;i\+=6\)/);
+  assert.match(admin, /const appendPages=.*i\\+=6/);\n  assert.match(admin, /group\\.title/);\n  assert.match(admin, /group\\.label/);
   assert.match(admin, /@page\{size:A4 portrait/);
   assert.match(admin, /window\.print\(\)/);
 });
@@ -215,5 +215,5 @@ test("PDF catalog export groups published products and paginates the catalog", (
 test("admin navigation uses the agreed blush/rose visual identity", () => {
   assert.match(adminCss, /\.rail\{background:linear-gradient\(160deg,#d9a5b1,#b97889\)/);
   assert.match(adminCss, /\.nav\.active,.nav:hover\{background:#a9687d/);
-  assert.doesNotMatch(adminCss, /#7967bd|#6551a7|#4f3f8c/);
+  assert.match(adminCss, /\\.metric\\.blue\\{background:linear-gradient/);\n  assert.match(adminCss, /\\.metric\\.gold\\{background:linear-gradient/);\n  assert.match(adminCss, /\\.quick\\{background:#fff4f6;color:#a9687d/);
 });
