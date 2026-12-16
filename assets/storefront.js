@@ -29,57 +29,66 @@ let reviewIndex=0,reviewTimer=null;function renderSocialProof(reviews,count){con
 function configureExternalAnalytics(){const banner=$("#analytics-consent"),consent=localStorage.getItem("laus-analytics-consent"),enabled=storeSettings.analytics_enabled===true,ga=String(storeSettings.ga4_measurement_id||"").trim(),pixel=String(storeSettings.meta_pixel_id||"").trim();if(banner)banner.hidden=!(enabled&&(ga||pixel)&&!consent);if(consent!=="accepted"||!enabled)return;if(ga&&!window.gtag){window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag("js",new Date());window.gtag("config",ga,{anonymize_ip:true});const script=document.createElement("script");script.async=true;script.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(ga);document.head.append(script)}if(pixel&&!window.fbq){const fbq=function(){fbq.callMethod?fbq.callMethod.apply(fbq,arguments):fbq.queue.push(arguments)};fbq.queue=[];fbq.loaded=true;fbq.version="2.0";window.fbq=fbq;const script=document.createElement("script");script.async=true;script.src="https://connect.facebook.net/en_US/fbevents.js";document.head.append(script);window.fbq("init",pixel);window.fbq("track","PageView")}}
 $("#analytics-accept")?.addEventListener("click",()=>{localStorage.setItem("laus-analytics-consent","accepted");$("#analytics-consent").hidden=true;configureExternalAnalytics()});
 $("#analytics-reject")?.addEventListener("click",()=>{localStorage.setItem("laus-analytics-consent","rejected");$("#analytics-consent").hidden=true});$("#privacy-preferences")?.addEventListener("click",e=>{e.preventDefault();localStorage.removeItem("laus-analytics-consent");$("#analytics-consent").hidden=false});
+async function fetchAllRows(queryFactory,pageSize=100){const rows=[];for(let page=0;page<200;page++){const result=await queryFactory().range(page*pageSize,(page+1)*pageSize-1);if(result.error)throw result.error;const batch=result.data||[];rows.push(...batch);if(batch.length<pageSize)return rows}throw new Error("El catálogo supera 20.000 registros; se requiere un filtro adicional.")}
+async function fetchAllStockRows(){const rows=[];for(let offset=0;offset<20000;offset+=100){const result=await db.rpc("get_public_product_stock_page",{p_offset:offset,p_limit:100});if(result.error)throw result.error;const batch=result.data||[];rows.push(...batch);if(batch.length<100)return rows}throw new Error("El inventario público supera 20.000 filas.")}
 async function loadCatalog(){
  const empty=$("#empty");
  try{
   db=await window.LAUS_NEON_READY;
   if(!db)throw new Error("El cliente de Neon no está disponible.");
-  // Consulta principal mínima: evita que una relación secundaria rota o una FK
-  // mal detectada por el Data API oculte todos los productos publicados.
-  const base=await db.from("products").select("*").eq("status","published").order("published_at",{ascending:false});
-  if(base.error)throw new Error("Consulta pública de productos: "+base.error.message+" ("+(base.error.code||"sin código")+")");
-  const rows=base.data||[];
-  let images=[],variants=[],categoryRows=[];
+  const rows=await fetchAllRows(()=>db.from("products").select("*").eq("status","published").order("published_at",{ascending:false}));
   const optional=await Promise.allSettled([
-   db.from("product_images").select("*").in("product_id",rows.map(p=>p.id)),
-   db.from("product_variants").select("*").in("product_id",rows.map(p=>p.id)),
-   db.from("categories").select("id,name,sort_order").eq("is_visible",true).order("sort_order"),
-   db.rpc("get_public_product_stock"),
-   db.from("product_promotions").select("product_id,promotions(*)"),
+   fetchAllRows(()=>db.from("product_images").select("*")),
+   fetchAllRows(()=>db.from("product_variants").select("*")),
+   fetchAllRows(()=>db.from("categories").select("id,name,sort_order").eq("is_visible",true).order("sort_order")),
+   fetchAllStockRows(),
+   fetchAllRows(()=>db.from("product_promotions").select("product_id,promotions(*)")),
    db.from("store_settings").select("*").limit(1).maybeSingle(),
    db.from("customer_reviews").select("id,customer_name,review_text,rating,product_reference,created_at").eq("is_verified",true).eq("is_published",true).order("created_at",{ascending:false}).limit(12),
    db.rpc("get_public_delivery_count"),
-   db.from("collections").select("id,name,description,collection_type,collection_products(product_id)").eq("is_active",true).order("sort_order")
+   fetchAllRows(()=>db.from("collections").select("id,name,description,collection_type").eq("is_active",true).order("sort_order")),
+   fetchAllRows(()=>db.from("collection_products").select("collection_id,product_id"))
   ]);
   const val=i=>optional[i].status==="fulfilled"&&!optional[i].value.error?optional[i].value.data:null;
-  optional.forEach((r,i)=>{if(r.status==="rejected"||(r.status==="fulfilled"&&r.value.error))console.warn("LAU’S: dato complementario no disponible ("+["fotografías","variantes","categorías","existencias","promociones","configuración","reseñas","entregas","colecciones"][i]+").",r.status==="rejected"?r.reason:r.value.error)});
-  images=val(0)||[];variants=val(1)||[];categoryRows=val(2)||[];
+  optional.forEach((r,i)=>{if(r.status==="rejected"||(r.status==="fulfilled"&&r.value.error))console.warn("LAU’S: dato complementario no disponible ("+["fotografías","variantes","categorías","existencias","promociones","configuración","reseñas","entregas","colecciones","productos de colecciones"][i]+").",r.status==="rejected"?r.reason:r.value.error)});
+  const images=val(0)||[],variants=val(1)||[],categoryRows=val(2)||[];
   const byImages=new Map(),byVariants=new Map();
   images.forEach(im=>{if(!byImages.has(im.product_id))byImages.set(im.product_id,[]);byImages.get(im.product_id).push(im)});
   variants.forEach(v=>{if(!byVariants.has(v.product_id))byVariants.set(v.product_id,[]);byVariants.get(v.product_id).push(v)});
   const stockRows=val(3),promoRows=val(4)||[],promotionsByProduct=new Map();
   promoRows.forEach(row=>{if(!promotionsByProduct.has(row.product_id))promotionsByProduct.set(row.product_id,[]);if(row.promotions)promotionsByProduct.get(row.product_id).push({promotions:row.promotions})});
   const categoryNames=new Map(categoryRows.map(c=>[c.id,c.name]));
-  products=rows.map(p=>normalize({...p,categories:{name:categoryNames.get(p.category_id)||"Otros"},product_images:byImages.get(p.id)||[],product_variants:byVariants.get(p.id)||[],product_promotions:promotionsByProduct.get(p.id)||[]},stockRows));restoreCart();
-  collections=val(8)||[];
+  products=rows.map(p=>normalize({...p,categories:{name:categoryNames.get(p.category_id)||"Otros"},product_images:byImages.get(p.id)||[],product_variants:byVariants.get(p.id)||[],product_promotions:promotionsByProduct.get(p.id)||[]},stockRows));
+  const collectionRows=val(8)||[],collectionLinks=val(9)||[],linksByCollection=new Map();
+  collectionLinks.forEach(link=>{if(!linksByCollection.has(link.collection_id))linksByCollection.set(link.collection_id,[]);linksByCollection.get(link.collection_id).push({product_id:link.product_id})});
+  collections=collectionRows.map(c=>({...c,collection_products:linksByCollection.get(c.id)||[]}));
+  restoreCart();
   if(activeCollectionId&&!collections.some(c=>c.id===activeCollectionId)){activeCollectionId=null;activeCollectionProducts=[];$("#active-collection-filter").hidden=true}
   cats=["Todos",...(categoryRows.length?categoryRows.map(x=>x.name):[...new Set(products.map(p=>p.category).filter(Boolean))])];
   const settings=val(5)||{};storeSettings=settings;configureExternalAnalytics();
   activeCollectionId=settings.active_collection_id||null;
-  if(activeCollectionId){const selected=collections.find(x=>x.id===activeCollectionId);activeCollectionProducts=(selected?.collection_products||[]).map(x=>x.product_id);if(!selected){const link=await db.from("collection_products").select("product_id").eq("collection_id",activeCollectionId);activeCollectionProducts=link.error?[]:(link.data||[]).map(x=>x.product_id)}}
-  activeCatalogId=settings.active_catalog_id||null;if(activeCatalogId){const link=await db.from("catalog_products").select("product_id").eq("catalog_id",settings.active_catalog_id);activeCatalogProducts=link.error?[]:(link.data||[]).map(x=>x.product_id)}else activeCatalogProducts=[];
+  if(activeCollectionId){const selected=collections.find(x=>x.id===activeCollectionId);activeCollectionProducts=(selected?.collection_products||[]).map(x=>x.product_id)}
+  activeCatalogId=settings.active_catalog_id||null;
+  if(activeCatalogId){const link=await fetchAllRows(()=>db.from("catalog_products").select("product_id").eq("catalog_id",activeCatalogId));activeCatalogProducts=link.map(x=>x.product_id)}else activeCatalogProducts=[];
   const immediateProducts=products.filter(p=>p.immediateAvailable&&((p.stock||0)>0||p.variants.some(v=>(v.stock||0)>0)));
   drawImmediateProducts(immediateProducts,settings.immediate_section_enabled!==false);
   renderSocialProof(val(6)||[],val(7)||0);
-  if(storeSettings.store_name)document.title=(storeSettings.seo_title||storeSettings.store_name)+" · Brilla a tu manera";const description=document.querySelector('meta[name="description"]');if(description&&storeSettings.seo_description)description.content=storeSettings.seo_description;const ogTitle=document.querySelector('meta[property="og:title"]'),ogDescription=document.querySelector('meta[property="og:description"]');if(ogTitle)ogTitle.content=storeSettings.seo_title||storeSettings.store_name||"LAU'S Accesorios";if(ogDescription)ogDescription.content=storeSettings.seo_description||"Joyería y accesorios para expresar tu estilo.";const recovery=$("#cart-recovery-form");if(recovery)recovery.hidden=storeSettings.abandoned_cart_enabled!==true;
-  drawCats();drawCollections();drawProducts();drawCart();track("store_visit");const deepProduct=new URLSearchParams(location.search).get("producto");if(deepProduct){const match=products.find(p=>p.uuid===deepProduct||p.id===deepProduct);if(match)openProduct(match.uuid)}
+  if(storeSettings.store_name)document.title=(storeSettings.seo_title||storeSettings.store_name)+" · Brilla a tu manera";
+  const description=document.querySelector('meta[name="description"]');if(description&&storeSettings.seo_description)description.content=storeSettings.seo_description;
+  const ogTitle=document.querySelector('meta[property="og:title"]'),ogDescription=document.querySelector('meta[property="og:description"]');
+  if(ogTitle)ogTitle.content=storeSettings.seo_title||storeSettings.store_name||"LAU'S Accesorios";
+  if(ogDescription)ogDescription.content=storeSettings.seo_description||"Joyería y accesorios para expresar tu estilo.";
+  const recovery=$("#cart-recovery-form");if(recovery)recovery.hidden=storeSettings.abandoned_cart_enabled!==true;
+  drawCats();drawCollections();drawProducts();drawCart();track("store_visit");
+  const deepProduct=new URLSearchParams(location.search).get("producto");if(deepProduct){const match=products.find(p=>p.uuid===deepProduct||p.id===deepProduct);if(match)openProduct(match.uuid)}
   if(empty){empty.hidden=true;empty.textContent="No encontramos productos. Prueba otra búsqueda."}
- }catch(e){
-  console.error("LAU’S · error al cargar el catálogo:",e);
+ }catch(error){
+  console.error("LAU’S · error al cargar el catálogo:",error);
   products=[];collections=[];drawCats();drawProducts();
-  if(empty){empty.textContent="No fue posible conectar con el catálogo. "+(e.message||"Comprueba la conexión e inténtalo nuevamente.");empty.hidden=false}
+  if(empty){empty.textContent="No fue posible conectar con el catálogo. "+(error.message||"Comprueba la conexión e inténtalo nuevamente.");empty.hidden=false}
  }
 }
+
 $("#sort-products")?.addEventListener("change",e=>{sortBy=e.target.value;page=1;drawProducts()});$("#clear-collection")?.addEventListener("click",()=>loadCatalog());$("#search").oninput=e=>{query=e.target.value;page=1;track("search");drawProducts()};$("#focus-search").onclick=()=>$("#search").focus();$("#menu-toggle").onclick=()=>$("#nav").classList.toggle("open");document.querySelectorAll("#nav [data-cat]").forEach(a=>a.onclick=()=>{category=a.dataset.cat;drawCats();drawProducts();$("#nav").classList.remove("open");scrollToCatalog()});$("#open-cart").onclick=()=>{$("#cart-drawer").classList.add("open");$("#cart-drawer").setAttribute("aria-hidden","false")};$("#close-cart").onclick=()=>{$("#cart-drawer").classList.remove("open");$("#cart-drawer").setAttribute("aria-hidden","true")};function getLeadSession(){let k=sessionStorage.getItem("laus-session");if(!k){k=crypto.randomUUID();sessionStorage.setItem("laus-session",k)}return k}
 $("#checkout").onclick=async()=>{if(!cart.length)return toast("Agrega productos antes de continuar.");const msg="¡Hola, Lau's Accesorios! 💗 Quiero consultar estos productos:\n\n"+cart.map(x=>{const p=products.find(y=>y.id===x.id),v=p.variants.find(y=>y.id===x.variant);return "• "+x.qty+" × "+p.name+(v?" / "+v.label:"")+" — "+money(p.price*x.qty)}).join("\n")+"\n\nSubtotal: "+money(subtotalCart())+(couponDiscount?"\nCupón "+appliedCoupon.code+": -"+money(couponDiscount):"")+"\nTotal estimado: "+money(totalCart())+"\n\n"+(storeSettings.shipping_message||"¿Me ayudan a coordinar disponibilidad y envío?");const number=storeSettings.whatsapp_number||window.LAUS_CONFIG.whatsappNumber,url=number?"https://wa.me/"+number+"?text="+encodeURIComponent(msg):waLink,popup=window.open("about:blank","_blank");const payload={session_key:getLeadSession(),items:cart.map(x=>{const p=products.find(y=>y.id===x.id),v=p.variants.find(y=>y.id===x.variant);return {product_id:p.uuid,reference:p.id,name:p.name,variant:v?.label||null,quantity:x.qty,unit_price:p.price}}),total_cop:totalCart(),discount_cop:couponDiscount,coupon_id:appliedCoupon?.id||null,coupon_code:appliedCoupon?.code||"",status:"pending",whatsapp_url:url};try{const saved=await db.from("whatsapp_leads").insert(payload);if(saved.error)throw saved.error;track("whatsapp_click")}catch(err){console.warn(err);toast("Abriremos WhatsApp, pero no se pudo registrar el seguimiento.")}if(popup)popup.location=url;else window.location.href=url};$("#apply-coupon")?.addEventListener("click",async()=>{const code=$("#coupon-code").value.trim().toUpperCase(),feedback=$("#coupon-feedback");if(!code)return toast("Escribe un código de descuento.");if(!cart.length)return toast("Agrega productos antes de aplicar un cupón.");const result=await db.from("coupons").select("*").eq("code",code).maybeSingle();if(result.error||!result.data){feedback.textContent="El código no existe o no está disponible.";appliedCoupon=null;couponDiscount=0;drawCart();return}const c=result.data,now=Date.now(),subtotal=subtotalCart();if(!c.is_active||new Date(c.starts_at).getTime()>now||new Date(c.ends_at).getTime()<=now||(c.usage_limit&&c.usage_count>=c.usage_limit)||subtotal<Number(c.minimum_order_cop||0)){feedback.textContent="El cupón no cumple las condiciones de vigencia, uso o compra mínima.";appliedCoupon=null;couponDiscount=0;drawCart();return}appliedCoupon=c;couponDiscount=Math.min(subtotal,c.discount_type==="percentage"?Math.round(subtotal*c.discount_value/100):Number(c.discount_value));feedback.textContent="Cupón aplicado correctamente.";drawCart()});$("#remove-coupon")?.addEventListener("click",()=>{appliedCoupon=null;couponDiscount=0;$("#coupon-feedback").textContent="Cupón retirado.";drawCart()});$("#cart-recovery-form")?.addEventListener("submit",async e=>{e.preventDefault();if(!cart.length)return toast("Tu bolsita está vacía.");const d=new FormData(e.currentTarget),consent=d.get("contact_consent")==="on",email=consent?String(d.get("customer_email")||"").trim():null,phone=consent?String(d.get("customer_phone")||"").trim():null;if(consent&&!email&&!phone)return toast("Para contactarte necesitamos tu correo o WhatsApp.");const payload={session_key:getLeadSession(),items:cart.map(x=>{const p=products.find(y=>y.id===x.id),v=p.variants.find(y=>y.id===x.variant);return {reference:p.id,name:p.name,variant:v?.label||null,quantity:x.qty,unit_price:p.price}}),total_cop:totalCart(),customer_name:consent?String(d.get("customer_name")||"").trim()||null:null,customer_email:email,customer_phone:phone,contact_consent:consent};const result=await db.from("abandoned_carts").insert(payload);if(result.error)return toast("No se pudo guardar el carrito: "+result.error.message);toast(consent?"Carrito guardado. Respetaremos tu autorización.":"Carrito guardado sin datos de contacto.");e.currentTarget.reset()});$("#overlay").onclick=e=>{if(e.target===$("#overlay"))$("#overlay").hidden=true};$("#year").textContent=new Date().getFullYear();
 loadCatalog();
