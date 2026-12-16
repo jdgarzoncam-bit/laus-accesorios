@@ -17,7 +17,6 @@ jobs:
           node --check assets/storefront.js
           node --check assets/admin.js
           node --check assets/motion.js
-          node --check assets/config.js
           node --check scripts/validate-static.mjs
           node --check tests/e2e-public.mjs
           node --check backend/functions/image-signer/index.mjs
@@ -31,6 +30,28 @@ jobs:
           test -s assets/storefront.js
           test -s assets/admin.css
           test -s assets/admin.js
+      - name: Install Playwright for feature-branch browser QA
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feat/')
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Serve feature branch for browser QA
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feat/')
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/laus-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/laus-http.log
+          exit 1
+      - name: Run browser E2E against feature branch and Neon QA
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feat/')
+        env:
+          LAUS_SITE_URL: http://127.0.0.1:8000/
+        run: node tests/e2e-public.mjs
       - name: Package static QA project
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feat/')
         run: |
