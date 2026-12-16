@@ -69,7 +69,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Campos de estado de pago, transportadora, guía, dirección y notas internas.
 - [x] Conversión explícita de solicitud confirmada a venta; no se crea una venta por un clic a WhatsApp.
 - [x] Función transaccional de registro de venta que valida inventario, descuenta existencias y registra movimientos.
-- [x] Función transaccional de recepción de orden de compra que suma inventario y registra movimientos.
+- [x] Función transaccional de recepción de orden de compra que suma inventario y registra movimientos.\n- [x] Creación/edición atómica de órdenes de compra; edición restringida a borradores y recepción bloqueada hasta estado enviado.\n- [x] Gestión de variantes sin borrado destructivo: variantes retiradas se desactivan y conservan referencias históricas.\n- [x] Ajustes de inventario atómicos, auditados y con bloqueo de stock negativo.\n- [x] Snapshot de variante en compras/ventas y trazabilidad en movimientos de inventario.\n- [x] Contacto manual de carritos abandonados condicionado a consentimiento expreso.\n- [x] Paginación para superar el límite de 100 filas de Neon Data API en catálogo, existencias y módulos administrativos.
 - [x] Captura de costo unitario desde la última compra recibida para nuevas ventas.
 - [x] Resumen de ingresos y margen estimado; el margen queda pendiente si faltan costos históricos.
 - [x] Cupón asociado a solicitud/venta y consumo del cupón al registrar la venta.
@@ -78,12 +78,12 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 
 ### Pendiente para completar
 - [ ] Probar desde navegador el flujo completo solicitud → confirmación → venta → descuento de inventario.
-- [ ] Probar recepción de compra → inventario y movimiento.
-- [ ] Completar edición de clientes, proveedores, cupones y órdenes de compra.
-- [ ] Soportar órdenes de compra con varios productos en una sola operación.
-- [ ] Mejorar historial detallado de cliente y trazabilidad del pedido.
-- [ ] Añadir reportes de ventas por periodo, categoría, producto, margen y conversión.
-- [ ] Integrar recuperación de carrito por WhatsApp/email solo con consentimiento.
+- [ ] Probar desde el panel la recepción de compra → inventario y movimiento; la función SQL ya pasó prueba transaccional automatizada en QA.
+- [x] Edición de clientes y proveedores; edición de cupones y de órdenes de compra mientras permanezcan en borrador. Las órdenes enviadas/recibidas quedan protegidas.
+- [x] Creación y edición atómica de órdenes de compra con hasta 50 líneas y variantes por producto.
+- [x] Registrar la variante, referencia, precio y costo en las líneas de venta; historial de ventas por producto y variante.\n- [ ] Completar una vista cronológica del cliente con pedidos, pagos, envíos y devoluciones.
+- [x] Informes con rango de fechas, ventas por día, producto, categoría, costos conocidos, margen y conversión; exportación CSV.
+- [x] Acciones manuales de contacto de carrito por WhatsApp/email, visibles únicamente cuando existe consentimiento expreso.
 - [ ] Implementar pagos en línea mediante un backend seguro y webhooks verificados.
 - [ ] Implementar cotización, generación de guías y tracking de transportadora.
 - [ ] Validar promociones y cupones en el cálculo final y su aplicación en todos los canales.
@@ -104,7 +104,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Inserción anónima limitada para carritos; lectura reservada a administradores.
 - [x] Funciones críticas SECURITY DEFINER con validación de administrador y ejecución restringida a authenticated.
 - [x] GitHub Actions valida sintaxis JavaScript y archivos estáticos; ejecuciones recientes de Static QA han pasado.
-- [ ] Pruebas E2E de tienda y panel en navegador.
+- [x] Añadir Playwright E2E post-despliegue para catálogo, búsqueda, ordenamiento, ficha, carrito persistente, eliminación, responsive y puerta de acceso administrativo.\n- [ ] Confirmar que la última ejecución E2E post-deploy termine en success.
 - [ ] Pruebas de RLS anónimo/autenticado con casos de acceso permitido y denegado.
 - [ ] Prueba real de carga firmada de imágenes y lectura posterior.
 - [ ] Prueba real de PDF: fuentes, imágenes, saltos de página, impresión y descarga.
@@ -133,6 +133,18 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - `0008_atomic_sales_and_receiving.sql`: funciones transaccionales para ventas y recepción de compras.
 - `0009_product_supplier_relation.sql`: relación producto-proveedor.
 - `0010_sale_cost_snapshots.sql`: snapshot de costo unitario en detalle de ventas.
-- `0011_consent_gated_analytics.sql`: configuración de GA4/Meta Pixel sujeta a consentimiento.
+- `0011_consent_gated_analytics.sql`: configuración de GA4/Meta Pixel sujeta a consentimiento.\n- `0012_commerce_integrity_and_purchase_orders.sql`: límites de inserción anónima, compras atómicas, inventario por variante y registro de ventas recalculado en servidor.\n- `0013_edit_draft_purchase_orders.sql`: edición atómica de órdenes de compra en borrador.\n- `0014_paginated_public_stock.sql`: lectura paginada de existencias públicas.\n- `0015_atomic_inventory_and_variants.sql`: ajustes de inventario auditados y sincronización no destructiva de variantes.
 
 Las tablas nuevas se crearon vacías; no se cargaron datos de ejemplo. Los registros anteriores se conservaron.
+
+
+## Ejecución técnica adicional — 15/16 dic 2026
+
+- [x] Aplicar y probar las migraciones 0012–0015 exclusivamente en Neon QA.
+- [x] Probar el cálculo de venta sin confiar en nombres, referencias, precios ni descuentos enviados por el navegador.
+- [x] Probar cupón, promoción, stock bloqueado, venta idempotente y rechazo de sobreventa.
+- [x] Probar recepción de compra y persistencia de variantes/costos.
+- [x] Probar rechazo de edición en órdenes enviadas.
+- [x] Probar ajustes de stock con historial y rechazo de stock negativo.
+- [x] Añadir suite de contratos Node.js y pruebas Playwright post-despliegue.
+- [ ] Esperar/inspeccionar resultado final de GitHub Actions para la última versión y corregir cualquier fallo antes de entregar.
