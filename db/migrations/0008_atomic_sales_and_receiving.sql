@@ -87,10 +87,10 @@ BEGIN
   LOOP
     v_quantity := v_item.quantity_ordered-v_item.quantity_received;
     IF v_quantity>0 AND v_item.product_id IS NOT NULL THEN
-      INSERT INTO public.inventory(product_id,variant_id,quantity_on_hand,low_stock_threshold)
+      INSERT INTO public.inventory AS inv(product_id,variant_id,quantity_on_hand,low_stock_threshold)
         VALUES(v_item.product_id,NULL,v_quantity,0)
         ON CONFLICT (product_id,variant_id) DO UPDATE
-        SET quantity_on_hand=public.inventory.quantity_on_hand+EXCLUDED.quantity_on_hand,updated_at=now()
+        SET quantity_on_hand=inv.quantity_on_hand+EXCLUDED.quantity_on_hand,updated_at=now()
         RETURNING id INTO v_inventory_id;
       INSERT INTO public.inventory_movements(inventory_id,movement_type,quantity_delta,note,actor_user_id)
         VALUES(v_inventory_id,'restock',v_quantity,'Recepción de orden de compra '||v_order.order_number::text,v_order.actor_user_id);
