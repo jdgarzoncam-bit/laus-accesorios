@@ -19,7 +19,7 @@ const motion = read("assets/motion.js");
 test("public requests cannot set private order, payment or assignment fields", () => {
   assert.match(migration, /REVOKE INSERT ON public\.whatsapp_leads FROM PUBLIC, anonymous/i);
   assert.match(migration, /GRANT INSERT \(session_key, items, total_cop, status, whatsapp_url, coupon_id, coupon_code, discount_cop\)/i);
-  assert.match(leadStateMigration, /REVOKE INSERT \\(status\\) ON public\\.whatsapp_leads FROM anonymous/i);
+  assert.match(leadStateMigration, /REVOKE INSERT \(status\) ON public\.whatsapp_leads FROM anonymous/i);
   assert.doesNotMatch(storefront, /status:"pending"/);
   assert.doesNotMatch(migration, /GRANT INSERT ON public\.whatsapp_leads TO anonymous/i);
   assert.match(migration, /REVOKE INSERT ON public\.abandoned_carts FROM PUBLIC, anonymous/i);
