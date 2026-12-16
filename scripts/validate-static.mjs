@@ -37,12 +37,13 @@ const storefront = fs.readFileSync(path.join(root, "index.html"), "utf8");
 for (const id of ["sort-products", "coupon-code", "apply-coupon", "cart-recovery-form", "analytics-consent", "analytics-accept", "analytics-reject", "checkout"]) {
   if (!storefront.includes('id="' + id + '"')) failures.push("index.html -> falta control requerido: " + id);
 }
+const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
 const adminJs = fs.readFileSync(path.join(root, "assets/admin.js"), "utf8");
 const adminCss = fs.readFileSync(path.join(root, "assets/admin.css"), "utf8");
 const motion = fs.readFileSync(path.join(root, "assets/motion.js"), "utf8");
-if ((admin.match(/qrcodejs\\/1\\.0\\.0\\/qrcode\\.min\\.js/g) || []).length !== 1) failures.push("admin.html -> el generador QR debe cargarse una sola vez");
+if (admin.split("qrcodejs").length - 1 !== 1) failures.push("admin.html -> el generador QR debe cargarse una sola vez");
 if (!admin.includes('id="sales"') || !admin.includes('data-view="sales"')) failures.push("admin.html -> falta la vista de ventas");
-if (adminJs.includes('$("[data-view="sales"]")?.remove()') || adminJs.includes('$("[data-view=\\"sales\\"]")?.remove()') || adminJs.includes('$("#sales")?.remove()')) failures.push("assets/admin.js -> no debe eliminar la vista de ventas que renderCommerceModules necesita");
+if (adminJs.includes('$("[data-view="sales"]")?.remove()') || adminJs.includes("$('[data-view=\\"sales\\"]')?.remove()") || adminJs.includes('$("#sales")?.remove()')) failures.push("assets/admin.js -> no debe eliminar la vista de ventas que renderCommerceModules necesita");
 if (!adminCss.includes("overflow-x:auto") || !adminCss.includes("env(safe-area-inset-bottom)")) failures.push("assets/admin.css -> falta adaptación de navegación móvil");
 if (motion.includes(".product-card") || motion.includes(".hero-editorial") || motion.includes(".benefits span")) failures.push("assets/motion.js -> las animaciones deben limitarse a estadísticas administrativas");
 const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
