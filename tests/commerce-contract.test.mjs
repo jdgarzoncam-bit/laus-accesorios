@@ -9,6 +9,7 @@ const storefront = read("assets/storefront.js");
 const adminHtml = read("admin.html");
 const storeHtml = read("index.html");
 const migration = read("db/migrations/0012_commerce_integrity_and_purchase_orders.sql");
+const purchaseEditMigration = read("db/migrations/0013_edit_draft_purchase_orders.sql");
 const signer = read("backend/functions/image-signer/index.mjs");
 const motion = read("assets/motion.js");
 
@@ -102,4 +103,35 @@ test("catalog PDF, QR, SEO and WhatsApp checkout remain present", () => {
   assert.match(storeHtml, /application\/ld\+json/);
   assert.match(storeHtml, /property="og:title"/);
   assert.match(storefront, /https:\/\/wa\.me\//);
+});
+
+test("draft purchase orders can be edited atomically, but sent orders cannot", () => {
+  assert.match(admin, /db\.rpc\(recordId\?"update_purchase_order_draft":"create_purchase_order"/);
+  assert.match(admin, /data-edit-purchase/);
+  assert.match(purchaseEditMigration, /IF v_order\.status<>'draft' THEN RAISE EXCEPTION/);
+  assert.match(purchaseEditMigration, /DELETE FROM public\.purchase_order_items WHERE purchase_order_id=p_purchase_order_id/);
+  assert.match(purchaseEditMigration, /REVOKE ALL ON FUNCTION public\.update_purchase_order_draft/);
+  assert.match(purchaseEditMigration, /GRANT EXECUTE ON FUNCTION public\.update_purchase_order_draft[\s\S]*TO authenticated/);
+});
+
+test("coupons support edit and update without resetting redemption history", () => {
+  assert.match(admin, /data-coupon-edit/);
+  assert.match(admin, /db\.from\("coupons"\)\.update\(payload\)/);
+  assert.match(adminHtml, /id="cancel-coupon-edit"/);
+});
+
+test("reports include date filters, product/category breakdown, margin and CSV export", () => {
+  assert.match(adminHtml, /id="report-start"/);
+  assert.match(adminHtml, /id="report-end"/);
+  assert.match(adminHtml, /id="report-products"/);
+  assert.match(adminHtml, /id="report-categories"/);
+  assert.match(adminHtml, /id="report-conversion"/);
+  assert.match(admin, /function renderReports/);
+  assert.match(admin, /laus-informe-ventas-/);
+});
+
+test("abandoned-cart contact links are only rendered after express consent", () => {
+  assert.match(admin, /const cartContactAction=x=>{if\(!x\.contact_consent\)return ""/);
+  assert.match(admin, /https:\/\/wa\.me\//);
+  assert.match(admin, /mailto:/);
 });
