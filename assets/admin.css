@@ -221,3 +221,9 @@ button:not(.nav):not(.close):not(.logout-admin):focus-visible,a:focus-visible,in
 #inventory-movements td{font-size:11px}
 @media(max-width:900px){.product-variant-row{grid-template-columns:repeat(2,minmax(0,1fr))}.product-variant-row .check-label{padding-bottom:0}}
 @media(max-width:560px){.product-variant-row{grid-template-columns:minmax(0,1fr)}.product-variant-row button{justify-self:start}}
+
+.customer-history{margin-top:10px;border-top:1px solid #f0e4e5;padding-top:9px}
+.customer-history summary{cursor:pointer;font-size:11px;color:#a9687d;font-weight:700}
+.customer-history-item{display:grid;gap:4px;padding:9px 0;border-bottom:1px solid #f4ebed}
+.customer-history-item b{font-size:11px;color:#5c484e}
+.customer-history-item small{font-size:10px;color:#927e83;line-height:1.5}
