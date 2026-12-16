@@ -1,13 +1,10 @@
-const cors = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-methods": "POST, OPTIONS",
-  "access-control-allow-headers": "authorization, content-type",
-  "access-control-max-age": "600"
-};
-const json = (body, status = 200) => new Response(JSON.stringify(body), {
-  status,
-  headers: { ...cors, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
-});
+const allowedOrigins = new Set([
+  "https://jdgarzoncam-bit.github.io",
+  "http://localhost:8000",
+  "http://127.0.0.1:8000",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173"
+]);
 const enc = value => new TextEncoder().encode(value);
 const hex = bytes => [...new Uint8Array(bytes)].map(value => value.toString(16).padStart(2, "0")).join("");
 const sha256 = async value => hex(await crypto.subtle.digest("SHA-256", typeof value === "string" ? enc(value) : value));
@@ -56,6 +53,19 @@ async function signedUploadUrl(objectKey, contentType) {
 
 const handler = {
   async fetch(request) {
+    const origin = request.headers.get("origin") || "";
+    const cors = {
+      "vary": "Origin",
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "authorization, content-type",
+      "access-control-max-age": "600"
+    };
+    if (allowedOrigins.has(origin)) cors["access-control-allow-origin"] = origin;
+    const json = (body, status = 200) => new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+    });
+    if (origin && !allowedOrigins.has(origin)) return json({ error: "origin_not_allowed" }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     try {
