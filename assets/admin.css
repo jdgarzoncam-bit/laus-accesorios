@@ -227,3 +227,19 @@ button:not(.nav):not(.close):not(.logout-admin):focus-visible,a:focus-visible,in
 .customer-history-item{display:grid;gap:4px;padding:9px 0;border-bottom:1px solid #f4ebed}
 .customer-history-item b{font-size:11px;color:#5c484e}
 .customer-history-item small{font-size:10px;color:#927e83;line-height:1.5}
+
+
+/* LAU'S Studio · cierre de paleta para todos los componentes y métricas */
+.quick{background:#fff4f6;color:#a9687d}
+.quick b{color:#503b40}
+.quick:hover{background:#fae9ee}
+.tabs{background:#fbf2f4}
+.tabs b{background:#b97889;color:#fff}
+.tabs span{color:#8d747b}
+.thumb.t2{background:#f8edef;color:#a9687d}
+.totals div{background:#fff8f8;border:1px solid #f0e4e5;color:#8d747b}
+.totals b{color:#503b40}
+.metric.blue{background:linear-gradient(135deg,#e8f2f7,#cbdde8);color:#456b7d}
+.metric.blue small{color:#55788a}
+.metric.gold{background:linear-gradient(135deg,#f8f0df,#ead9b5);color:#705b37}
+.metric.gold small{color:#806b49}
