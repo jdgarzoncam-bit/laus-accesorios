@@ -221,3 +221,13 @@ test("admin navigation uses the agreed blush/rose visual identity", () => {
   assert.match(adminCss, /\.metric\.gold\{background:linear-gradient/);
   assert.match(adminCss, /\.quick\{background:#fff4f6;color:#a9687d/);
 });
+
+test("customer timeline combines WhatsApp requests, sales, payment and shipping history", () => {
+  assert.match(admin, /customerLeads=\(window\.LAUS_LEADS\|\|\[\]\)/);
+  assert.match(admin, /v\.order_status/);
+  assert.match(admin, /v\.tracking_number/);
+  assert.match(admin, /v\.shipping_carrier/);
+  assert.match(admin, /v\.payment_reference/);
+  assert.match(admin, /saleLabels=\{confirmed:"Venta confirmada",cancelled:"Venta cancelada",refunded:"Reembolsada"\}/);
+  assert.ok(admin.indexOf("window.LAUS_LEADS=leads.data||[];") < admin.indexOf("renderCommerceModules();"));
+});
