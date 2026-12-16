@@ -133,7 +133,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - `0008_atomic_sales_and_receiving.sql`: funciones transaccionales para ventas y recepción de compras.
 - `0009_product_supplier_relation.sql`: relación producto-proveedor.
 - `0010_sale_cost_snapshots.sql`: snapshot de costo unitario en detalle de ventas.
-- `0011_consent_gated_analytics.sql`: configuración de GA4/Meta Pixel sujeta a consentimiento.\n- `0012_commerce_integrity_and_purchase_orders.sql`: límites de inserción anónima, compras atómicas, inventario por variante y registro de ventas recalculado en servidor.\n- `0013_edit_draft_purchase_orders.sql`: edición atómica de órdenes de compra en borrador.\n- `0014_paginated_public_stock.sql`: lectura paginada de existencias públicas.\n- `0015_atomic_inventory_and_variants.sql`: ajustes de inventario auditados y sincronización no destructiva de variantes.
+- `0011_consent_gated_analytics.sql`: configuración de GA4/Meta Pixel sujeta a consentimiento.\n- `0012_commerce_integrity_and_purchase_orders.sql`: límites de inserción anónima, compras atómicas, inventario por variante y registro de ventas recalculado en servidor.\n- `0013_edit_draft_purchase_orders.sql`: edición atómica de órdenes de compra en borrador.\n- `0014_paginated_public_stock.sql`: lectura paginada de existencias públicas.\n- `0015_atomic_inventory_and_variants.sql`: ajustes de inventario auditados y sincronización no destructiva de variantes.\n- `0016_public_lead_status_server_owned.sql`: estado inicial de solicitud asignado por PostgreSQL, no por el navegador.
 
 Las tablas nuevas se crearon vacías; no se cargaron datos de ejemplo. Los registros anteriores se conservaron.
 
