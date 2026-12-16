@@ -68,7 +68,7 @@ async function loadCatalog(){
   const immediateProducts=products.filter(p=>p.immediateAvailable&&((p.stock||0)>0||p.variants.some(v=>(v.stock||0)>0)));
   drawImmediateProducts(immediateProducts,settings.immediate_section_enabled!==false);
   renderSocialProof(val(6)||[],val(7)||0);
-  if(storeSettings.store_name)document.title=(storeSettings.seo_title||storeSettings.store_name)+" · Brilla a tu manera";const description=document.querySelector('meta[name="description"]');if(description&&storeSettings.seo_description)description.content=storeSettings.seo_description;const recovery=$("#cart-recovery-form");if(recovery)recovery.hidden=storeSettings.abandoned_cart_enabled!==true;
+  if(storeSettings.store_name)document.title=(storeSettings.seo_title||storeSettings.store_name)+" · Brilla a tu manera";const description=document.querySelector('meta[name="description"]');if(description&&storeSettings.seo_description)description.content=storeSettings.seo_description;const ogTitle=document.querySelector('meta[property="og:title"]'),ogDescription=document.querySelector('meta[property="og:description"]');if(ogTitle)ogTitle.content=storeSettings.seo_title||storeSettings.store_name||"LAU'S Accesorios";if(ogDescription)ogDescription.content=storeSettings.seo_description||"Joyería y accesorios para expresar tu estilo.";const recovery=$("#cart-recovery-form");if(recovery)recovery.hidden=storeSettings.abandoned_cart_enabled!==true;
   drawCats();drawCollections();drawProducts();drawCart();track("store_visit");
   if(empty){empty.hidden=true;empty.textContent="No encontramos productos. Prueba otra búsqueda."}
  }catch(e){
