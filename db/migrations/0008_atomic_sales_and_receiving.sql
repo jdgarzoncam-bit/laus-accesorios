@@ -14,6 +14,7 @@ DECLARE
   v_quantity integer;
   v_stock integer;
   v_unit_price integer;
+  v_unit_cost integer;
   v_variant_label text;
   v_items_count integer := 0;
 BEGIN
@@ -52,8 +53,15 @@ BEGIN
     UPDATE public.inventory SET quantity_on_hand=quantity_on_hand-v_quantity, updated_at=now() WHERE id=v_inventory_id;
     INSERT INTO public.inventory_movements(inventory_id,movement_type,quantity_delta,note,actor_user_id)
       VALUES(v_inventory_id,'sale',-v_quantity,'Venta desde solicitud WhatsApp '||p_lead_id::text,v_lead.handled_by);
-    INSERT INTO public.sale_items(sale_id,product_id,product_reference,product_name,quantity,unit_price_cop,line_total_cop)
-      VALUES(v_sale_id,v_product_id,coalesce(v_item->>'reference',''),coalesce(v_item->>'name','Producto'),v_quantity,v_unit_price,v_unit_price*v_quantity);
+    v_unit_cost := NULL;
+    SELECT poi.unit_cost_cop INTO v_unit_cost
+      FROM public.purchase_order_items poi
+      JOIN public.purchase_orders po ON po.id=poi.purchase_order_id
+      WHERE poi.product_id=v_product_id AND po.status='received' AND poi.quantity_received>0
+      ORDER BY po.received_at DESC NULLS LAST, po.created_at DESC
+      LIMIT 1;
+    INSERT INTO public.sale_items(sale_id,product_id,product_reference,product_name,quantity,unit_price_cop,line_total_cop,unit_cost_cop)
+      VALUES(v_sale_id,v_product_id,coalesce(v_item->>'reference',''),coalesce(v_item->>'name','Producto'),v_quantity,v_unit_price,v_unit_price*v_quantity,v_unit_cost);
   END LOOP;
   IF v_items_count=0 THEN RAISE EXCEPTION 'La solicitud no contiene productos'; END IF;
   IF v_lead.coupon_id IS NOT NULL AND v_lead.coupon_redeemed_at IS NULL THEN
