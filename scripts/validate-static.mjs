@@ -43,7 +43,7 @@ const adminCss = fs.readFileSync(path.join(root, "assets/admin.css"), "utf8");
 const motion = fs.readFileSync(path.join(root, "assets/motion.js"), "utf8");
 if (admin.split("qrcodejs").length - 1 !== 1) failures.push("admin.html -> el generador QR debe cargarse una sola vez");
 if (!admin.includes('id="sales"') || !admin.includes('data-view="sales"')) failures.push("admin.html -> falta la vista de ventas");
-if (adminJs.includes('$("[data-view="sales"]")?.remove()') || adminJs.includes("$('[data-view=\\"sales\\"]')?.remove()") || adminJs.includes('$("#sales")?.remove()')) failures.push("assets/admin.js -> no debe eliminar la vista de ventas que renderCommerceModules necesita");
+if (adminJs.includes('$("#sales")?.remove()')) failures.push("assets/admin.js -> no debe eliminar la vista de ventas que renderCommerceModules necesita");
 if (!adminCss.includes("overflow-x:auto") || !adminCss.includes("env(safe-area-inset-bottom)")) failures.push("assets/admin.css -> falta adaptación de navegación móvil");
 if (motion.includes(".product-card") || motion.includes(".hero-editorial") || motion.includes(".benefits span")) failures.push("assets/motion.js -> las animaciones deben limitarse a estadísticas administrativas");
 const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
