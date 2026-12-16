@@ -67,3 +67,5 @@ Las consultas administrativas y de tienda usan rangos de 100 filas, respetando e
 
 
 - Migración `0016_public_lead_status_server_owned.sql`: el rol anónimo ya no puede insertar la columna `whatsapp_leads.status`; PostgreSQL aplica el valor predeterminado `pending`. El storefront no envía el estado del flujo.
+
+- Migración `0017_sale_requires_published_products.sql`: una solicitud de WhatsApp no puede convertirse en venta si el producto dejó de estar publicado.
