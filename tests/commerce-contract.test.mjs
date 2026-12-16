@@ -169,3 +169,10 @@ test("product variants are managed without deleting historical stock references"
   assert.match(adminHtml, /id="product-variant-list"/);
   assert.match(adminHtml, /id="inventory-variant"/);
 });
+
+test("customer profiles expose purchase history with variant, payment and status context", () => {
+  assert.match(admin, /class="customer-history"/);
+  assert.match(admin, /v\.sale_items\|\|\[\]/);
+  assert.match(admin, /payment_status/);
+  assert.match(admin, /data-customer-edit/);
+});
