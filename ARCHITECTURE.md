@@ -18,8 +18,9 @@
 - `assets/storefront.css`, `assets/storefront.js`: presentación y comportamiento de tienda.
 - `assets/admin.css`, `assets/admin.js`: presentación y comportamiento administrativo.
 - `assets/motion.js`: animaciones GSAP y movimiento de interfaz.
+- Analítica externa GA4/Meta Pixel: se carga únicamente después de consentimiento explícito.
 - `backend/functions/image-signer/`: firmador de URLs temporales para Object Storage.
-- `db/migrations/0006–0010`: módulos comerciales, cupones, operaciones transaccionales, relación con proveedores y costos de venta.
+- `db/migrations/0006–0011`: módulos comerciales, cupones, operaciones transaccionales, relación con proveedores, costos de venta y configuración de analítica con consentimiento.
 - `db/migrations/`: cambios versionados del esquema y políticas.
 - `scripts/`: verificaciones estáticas.
 - `.github/workflows/`: automatización CI.
