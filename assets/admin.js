@@ -57,7 +57,7 @@ function downloadProductSocial(p){
    const collection=String(p.brand_name||p.categories?.name||"COLECCIÓN LAU'S").toUpperCase();x.fillText(collection.slice(0,42),540,1160,850);
    x.fillStyle="#756a78";x.font="18px Georgia,serif";x.fillText("PEDIDOS POR WHATSAPP · "+phone,540,1205,850);
    x.fillStyle="#a16f86";x.font="17px 'DM Sans',Arial,sans-serif";x.fillText(instagram,540,1245,850);
-   x.fillStyle="#8d747b";x.font="14px 'DM Sans',Arial,sans-serif";x.fillText(site.replace(/^https?:\\/\\//,""),540,1280,850);
+   x.fillStyle="#8d747b";x.font="14px 'DM Sans',Arial,sans-serif";x.fillText(site.replace(/^https?:\/\//,""),540,1280,850);
    c.toBlob(blob=>{if(!blob)return toast("No se pudo generar la imagen.");const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=(p.reference||"producto")+"-laus-instagram.png";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},"image/png");
   };
   logo.onerror=()=>toast("No se pudo cargar el logotipo oficial de LAU'S.");
