@@ -38,7 +38,7 @@ test("purchase order creation is one atomic RPC, not two client-side inserts", (
   assert.doesNotMatch(admin, /db\.from\("purchase_orders"\)\.insert/);
   assert.doesNotMatch(admin, /db\.from\("purchase_order_items"\)\.insert/);
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.create_purchase_order/i);
-  assert.match(migration, /between 1 and 50 products/i);
+  assert.match(migration, /jsonb_array_length\(p_items\) NOT BETWEEN 1 AND 50/i);
   assert.match(migration, /INSERT INTO public\.purchase_order_items/i);
 });
 
