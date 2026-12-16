@@ -22,10 +22,10 @@ BEGIN
   IF p_quantity_delta IS NULL OR p_quantity_delta=0 OR ABS(p_quantity_delta)>100000 THEN
     RAISE EXCEPTION 'El ajuste debe ser distinto de cero y no superar 100.000 unidades';
   END IF;
-  IF p_movement_type NOT IN ('opening','adjustment','return','damage') THEN
+  IF p_movement_type IS NULL OR p_movement_type NOT IN ('opening','restock','adjustment','return','damage') THEN
     RAISE EXCEPTION 'Tipo de movimiento no permitido para un ajuste manual';
   END IF;
-  IF p_movement_type IN ('opening','return') AND p_quantity_delta<0 THEN
+  IF p_movement_type IN ('opening','restock','return') AND p_quantity_delta<0 THEN
     RAISE EXCEPTION 'Este tipo de movimiento debe aumentar existencias';
   END IF;
   IF p_movement_type='damage' AND p_quantity_delta>0 THEN
