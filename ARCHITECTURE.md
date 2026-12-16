@@ -89,7 +89,7 @@ La navegación y el código pueden contener vistas o componentes aún pendientes
 ## 7. Publicación y entornos
 
 - GitHub `main`: integración actual y previsualización no oficial.
-- GitHub Pages: publicación estática, si el repositorio tiene Pages habilitado y configurado para la fuente correcta.
+- GitHub Pages: publicación estática habilitada con workflow `.github/workflows/deploy-pages.yml`; publica `index.html`, `admin.html` y `assets/` desde `main`.
 - Neon QA: backend actualmente configurado.
 - Neon `main`: no modificar.
 - La CI estática verifica sintaxis/rutas/estructura, pero no sustituye el despliegue ni las pruebas de navegador.
