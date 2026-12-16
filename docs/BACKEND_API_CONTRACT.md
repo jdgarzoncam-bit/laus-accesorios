@@ -64,3 +64,6 @@ El rol `anonymous` no tiene INSERT de tabla completa en `whatsapp_leads`, `aband
 ## Paginación
 
 Las consultas administrativas y de tienda usan rangos de 100 filas, respetando el límite configurado de Neon Data API. El inventario público utiliza la función paginada `get_public_product_stock_page`; no depende de una respuesta truncada a 100 registros.
+
+
+- Migración `0016_public_lead_status_server_owned.sql`: el rol anónimo ya no puede insertar la columna `whatsapp_leads.status`; PostgreSQL aplica el valor predeterminado `pending`. El storefront no envía el estado del flujo.
