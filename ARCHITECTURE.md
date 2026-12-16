@@ -19,6 +19,7 @@
 - `assets/admin.css`, `assets/admin.js`: presentación y comportamiento administrativo.
 - `assets/motion.js`: animaciones GSAP y movimiento de interfaz.
 - `backend/functions/image-signer/`: firmador de URLs temporales para Object Storage.
+- `db/migrations/0006–0010`: módulos comerciales, cupones, operaciones transaccionales, relación con proveedores y costos de venta.
 - `db/migrations/`: cambios versionados del esquema y políticas.
 - `scripts/`: verificaciones estáticas.
 - `.github/workflows/`: automatización CI.
@@ -44,7 +45,9 @@ Neon QA
   ├── Neon Data API / PostgREST
   ├── PostgreSQL + RLS
   ├── Object Storage (laus-product-images)
-  └── Neon Function lausimgupload (URLs firmadas)
+  ├── Neon Function lausimgupload (URLs firmadas)
+  ├── register_sale_from_lead (venta atómica + descuento de stock)
+  └── receive_purchase_order (recepción atómica + aumento de stock)
 ```
 
 ## 4. Base de datos y seguridad
@@ -81,7 +84,11 @@ Neon QA
 - Inventario y movimientos.
 - Promociones.
 - Colecciones y catálogos.
-- Informes / PDF.
+- Informes / PDF y QR.
+- Clientes e historial de ventas.
+- Proveedores y órdenes de compra.
+- Cupones y carritos abandonados.
+- Ventas confirmadas y margen estimado.
 - Configuración.
 
 La navegación y el código pueden contener vistas o componentes aún pendientes de prueba funcional completa. La presencia de una pantalla o función en el código no se considera evidencia de que el flujo E2E esté aprobado.
@@ -104,5 +111,5 @@ El referente de experiencia es Jumpseller para patrones de comercio electrónico
 - La base de datos QA tiene pocos registros reales para probar todos los estados y reportes.
 - La carga real de imágenes firmada necesita prueba completa en navegador.
 - La exportación PDF requiere validación de impresión y paginación en navegador.
-- La compra termina en WhatsApp; no existe checkout/pago online.
+- La compra termina en WhatsApp; no existe checkout/pago online activo. El panel bloquea la activación hasta desplegar una integración segura.
 - No existe todavía ciclo integral de envíos, tracking, conciliación de pagos o compras a proveedores.
