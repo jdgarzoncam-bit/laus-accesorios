@@ -27,20 +27,16 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Assemble static website
+        run: |
+          mkdir -p _site/assets
+          cp index.html admin.html _site/
+          cp -R assets/. _site/assets/
+
       - name: Upload static storefront and admin
         uses: actions/upload-pages-artifact@v3
         with:
-          path: |
-            .
-            !./.git/**
-            !./.github/**
-            !./backend/**
-            !./db/**
-            !./docs/**
-            !./scripts/**
-            !./*.md
-            !./package.json
-            !./.env.example
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
