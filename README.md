@@ -1,6 +1,6 @@
 # LAU'S Accesorios
 
-Tienda digital de joyería, accesorios y moda. Este repositorio contiene el proyecto completo en desarrollo; **la rama `main` es el punto de integración privado/no oficial de trabajo**, no una declaración de lanzamiento comercial.
+Tienda digital de joyería, accesorios y moda. Este repositorio contiene el proyecto completo en desarrollo; **la rama `main` es el punto de integración y previsualización no oficial**, no una declaración de lanzamiento comercial.
 
 ## Abrir la plataforma
 
@@ -14,7 +14,7 @@ Tienda digital de joyería, accesorios y moda. Este repositorio contiene el proy
 
 - Rama principal de integración: `main`.
 - Las ramas `feat/storefront-admin-foundation` y `feat/laus-dreamy-hero` se conservan como referencias históricas; no se eliminan sin autorización.
-- La publicación que se prepare desde `main` es una **previsualización de desarrollo**, no el lanzamiento oficial de LAUS.
+- La publicación desde `main` es una **previsualización pública de desarrollo**, no el lanzamiento oficial de LAUS. El repositorio también es actualmente público.
 - El frontend apunta actualmente a **Neon QA**. No cambiar a Neon producción ni promover datos sin autorización expresa.
 - No borrar ni reemplazar productos, imágenes, usuarios, registros o configuración existentes durante QA.
 - La validación CI estática no equivale a pruebas E2E en navegador.
@@ -30,6 +30,8 @@ Tienda digital de joyería, accesorios y moda. Este repositorio contiene el proy
 | Identidad | Neon Auth |
 | Fotografías | Neon Object Storage; bucket `laus-product-images` |
 | Firma de carga | Neon Function `lausimgupload`, limitada a firmar cargas de imágenes |
+| Operaciones comerciales | Funciones PostgreSQL transaccionales para registrar ventas y recibir compras |
+| Analítica externa | GA4 y Meta Pixel configurables, sujetos a consentimiento explícito |
 | Movimiento | `assets/motion.js` + GSAP |
 | Automatización | GitHub Actions para validaciones estáticas |
 
@@ -65,7 +67,7 @@ La configuración actual de `assets/config.js` apunta al proyecto Neon `dawn-che
 - El rol anónimo solo debe consultar datos públicos autorizados por RLS.
 - Las operaciones administrativas deben validar identidad y perfil administrador.
 - La función `lausimgupload` solo emite URLs firmadas para carga de archivos; no es una API de negocio.
-- No reintroducir la función eliminada `lausapi` ni crear un segundo sistema de autenticación o acceso a datos.
+- Las migraciones `0006` a `0011` amplían el esquema de QA sin eliminar registros anteriores.\n- No reintroducir la función eliminada `lausapi` ni crear un segundo sistema de autenticación o acceso a datos.
 
 ## Ejecución local
 
