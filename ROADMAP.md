@@ -35,8 +35,17 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Confirmar que la publicación funciona.
 - [x] El propietario confirmó que aparece la portada y abre el panel administrativo.
 - [x] Publicación completa de los cambios de interfaz y módulos desde `main` en el commit `5bda3ad`; workflow Deploy LAUS to GitHub Pages terminó en success.
-- [ ] Comprobar desktop y móvil en las rutas principales después de las últimas implementaciones.
-- [ ] Comprobar consola, red, fuentes, imágenes y caché del navegador.
+- [x] Comprobar desbordamiento responsive en Playwright a 1440, 768 y 390 px en la tienda y 390 px en la puerta del panel.
+- [ ] Aceptación visual manual de todas las rutas en escritorio, tablet, iOS y Android.
+- [ ] Auditoría de consola, red, fuentes, carga de todos los recursos y caché en navegador real; la E2E actual detecta errores JavaScript no controlados y valida la imagen principal.
+
+
+### Decisiones de acceso y cuentas administrativas
+- [x] Registro público deshabilitado en Neon Auth; inicio de sesión por correo y contraseña habilitado.
+- [x] Dominio de GitHub Pages autorizado en Neon Auth; localhost permitido únicamente para QA.
+- [x] Límite de tres perfiles administradores aplicado mediante trigger transaccional en PostgreSQL.
+- [ ] Implementar y probar el flujo privado de invitación para las dos cuentas adicionales; hoy existe un solo administrador, no hay organizaciones ni invitaciones activas. Requiere definir los dos correos destinatarios y habilitar el envío de invitaciones.
+- [ ] Validar inicio de sesión real, persistencia, cierre, expiración y autorización de módulos con la cuenta propietaria; no guardar ni solicitar la contraseña en el repositorio.
 
 ## Prioridad 2 — Experiencia de tienda inspirada en Jumpseller, con identidad LAUS
 
@@ -87,8 +96,8 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Registrar la variante, referencia, precio y costo en las líneas de venta; historial de ventas por producto y variante.\n- [ ] Completar una vista cronológica del cliente con pedidos, pagos, envíos y devoluciones.
 - [x] Informes con rango de fechas, ventas por día, producto, categoría, costos conocidos, margen y conversión; exportación CSV.
 - [x] Acciones manuales de contacto de carrito por WhatsApp/email, visibles únicamente cuando existe consentimiento expreso.
-- [ ] Implementar pagos en línea mediante un backend seguro y webhooks verificados.
-- [ ] Implementar cotización, generación de guías y tracking de transportadora.
+- [ ] Implementar pagos en línea mediante un backend seguro y webhooks verificados; no hay credenciales de vendedor ni secreto de webhook.
+- [ ] Implementar cotización, generación de guías y tracking de transportadora; falta cuenta/API, NIT remitente, dirección de origen, dimensiones y reglas de tarifas.
 - [ ] Validar promociones y cupones en el cálculo final y su aplicación en todos los canales.
 - [ ] Configurar IDs reales de GA4 y Meta Pixel, validar eventos y publicar la política de privacidad.
 
@@ -107,9 +116,13 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Inserción anónima limitada para carritos; lectura reservada a administradores.
 - [x] Funciones críticas SECURITY DEFINER con validación de administrador y ejecución restringida a authenticated.
 - [x] GitHub Actions valida sintaxis JavaScript y archivos estáticos; ejecuciones recientes de Static QA han pasado.
-- [x] Añadir Playwright E2E post-despliegue para catálogo, búsqueda, ordenamiento, ficha, carrito persistente, eliminación, responsive y puerta de acceso administrativo.\n- [ ] Confirmar que la última ejecución E2E post-deploy termine en success.
-- [ ] Pruebas de RLS anónimo/autenticado con casos de acceso permitido y denegado.
-- [ ] Prueba real de carga firmada de imágenes y lectura posterior.
+- [x] Añadir Playwright E2E post-despliegue para catálogo, búsqueda, ordenamiento, ficha, carrito persistente, eliminación, responsive y puerta de acceso administrativo.\n- [x] Confirmar E2E post-despliegue en Chromium: catálogo, búsqueda, ordenamiento, ficha, imagen/CORS/canvas, carrito persistente, eliminación, responsive y puerta administrativa.
+- [x] Verificar por catálogo de PostgreSQL que las 25 tablas públicas tienen RLS habilitado.
+- [x] Verificar privilegios anónimos y ejecución restringida de funciones comerciales: el rol anónimo no puede administrar productos, perfiles ni ejecutar funciones críticas.
+- [ ] Ejecutar pruebas de solicitudes HTTP con sesiones anónimas y administrativas reales para cada política.
+- [x] Verificar en QA dos registros `product_images` y dos objetos existentes en `laus-product-images`; el producto 1100 ya tiene imagen.
+- [x] Playwright confirma carga de imagen pública y lectura desde canvas para la exportación de Instagram.
+- [ ] Repetir carga nueva y actualización de fotografía desde una sesión administrativa real; no se automatiza con credenciales personales.
 - [ ] Prueba real de PDF: fuentes, imágenes, saltos de página, impresión y descarga.
 - [ ] Prueba de cupones, carrito persistente y recuperación con consentimiento.
 - [ ] Prueba de venta y recepción de compra con registros de QA controlados y reversibles.
@@ -119,8 +132,8 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 
 ## Prioridad 5 — Lanzamiento oficial
 
-- [ ] Definir si el repositorio debe ser privado. Actualmente es público; Pages público no garantiza privacidad del código.
-- [ ] Resolver estrategia de previsualización privada si se cambia la visibilidad del repositorio.
+- [ ] Definir si el repositorio debe ser privado o mantener código público con escritura restringida. Actualmente es público; Pages público no garantiza privacidad del código.
+- [ ] Resolver estrategia de previsualización privada si se cambia la visibilidad del repositorio; no convertirlo a privado sin comprobar el plan de GitHub Pages.
 - [ ] Crear y verificar Neon producción independiente; no reutilizar QA.
 - [ ] Aplicar migraciones reproducibles revisadas en producción.
 - [ ] Configurar Auth, dominios, CORS, RLS, Storage, Functions y secretos de producción.
@@ -128,6 +141,16 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [ ] Completar políticas de privacidad, tratamiento de datos, envíos, cambios y devoluciones.
 - [ ] Ejecutar checklist de aceptación.
 - [ ] Obtener autorización expresa antes de cualquier promoción o lanzamiento oficial.
+
+
+### Estado de QA verificado el 16 dic 2026
+- Neon QA está `ready` y contiene 25 tablas públicas con RLS habilitado.
+- Neon `main` permanece sin tablas de aplicación; no se han aplicado migraciones ni pruebas allí.
+- La base QA conserva 2 productos publicados, 7 categorías, 2 registros de imagen, 2 objetos en Storage y 1 perfil administrador. No se encontraron registros temporales de pruebas.
+- El producto de referencia `1100` está publicado y ya tiene fotografía registrada; el pendiente antiguo de recuperación quedó resuelto.
+- Los ajustes de pagos, transportadoras y analítica externa están desactivados y sin credenciales/IDs: no deben activarse con datos ficticios.
+- El repositorio GitHub sigue siendo público. La intención de restringir el acceso a `main` debe resolverse sin cambiar la visibilidad hasta verificar el impacto sobre GitHub Pages y el plan de GitHub.
+- La función activa `lausimgupload` continúa en su despliegue 3, que es el último despliegue completado. Un intento de endurecimiento CORS no pudo empaquetarse correctamente y se revirtió del código para mantener sincronizados el repositorio y el servicio activo; queda como tarea de seguridad antes de producción.
 
 ## Migraciones aplicadas en Neon QA
 
@@ -150,4 +173,6 @@ Las tablas nuevas se crearon vacías; no se cargaron datos de ejemplo. Los regis
 - [x] Probar rechazo de edición en órdenes enviadas.
 - [x] Probar ajustes de stock con historial y rechazo de stock negativo.
 - [x] Añadir suite de contratos Node.js y pruebas Playwright post-despliegue.
-- [ ] Esperar/inspeccionar resultado final de GitHub Actions para la última versión y corregir cualquier fallo antes de entregar.
+- [x] Inspeccionar Static QA: 23 pruebas de contrato aprobadas (23/23) en el último commit validado anterior al ajuste documental.
+- [x] Inspeccionar GitHub Pages y Playwright post-deploy: workflow completado en success.
+- [ ] Revalidar el workflow final tras las últimas actualizaciones de documentación y confirmar el SHA definitivo.
