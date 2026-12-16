@@ -1,0 +1,105 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const read = file => fs.readFileSync(path.join(process.cwd(), file), "utf8");
+const admin = read("assets/admin.js");
+const storefront = read("assets/storefront.js");
+const adminHtml = read("admin.html");
+const storeHtml = read("index.html");
+const migration = read("db/migrations/0012_commerce_integrity_and_purchase_orders.sql");
+const signer = read("backend/functions/image-signer/index.mjs");
+const motion = read("assets/motion.js");
+
+test("public requests cannot set private order, payment or assignment fields", () => {
+  assert.match(migration, /REVOKE INSERT ON public\.whatsapp_leads FROM PUBLIC, anonymous/i);
+  assert.match(migration, /GRANT INSERT \(session_key, items, total_cop, status, whatsapp_url, coupon_id, coupon_code, discount_cop\)/i);
+  assert.doesNotMatch(migration, /GRANT INSERT ON public\.whatsapp_leads TO anonymous/i);
+  assert.match(migration, /REVOKE INSERT ON public\.abandoned_carts FROM PUBLIC, anonymous/i);
+  assert.match(migration, /GRANT INSERT \(session_key, items, total_cop, customer_name, customer_email, customer_phone, contact_consent\)/i);
+  assert.match(migration, /REVOKE INSERT ON public\.catalog_events FROM PUBLIC, anonymous/i);
+});
+
+test("sales are recalculated from trusted products, promotions, coupons and locked inventory", () => {
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.register_sale_from_lead/i);
+  assert.match(migration, /FROM public\.products p WHERE p\.id=v_product_id/i);
+  assert.match(migration, /JOIN public\.promotions pr ON pr\.id=pp\.promotion_id/i);
+  assert.match(migration, /FROM public\.coupons c/i);
+  assert.match(migration, /FOR UPDATE/i);
+  assert.match(migration, /source_lead_id=p_lead_id/i);
+  assert.match(migration, /v_lead\.items=v_canonical_items|items=v_canonical_items/i);
+  assert.match(migration, /v_stock<v_stock_check\.quantity/i);
+  assert.match(migration, /SECURITY DEFINER[\s\S]*?SET search_path = pg_catalog, public/i);
+});
+
+test("purchase order creation is one atomic RPC, not two client-side inserts", () => {
+  assert.match(admin, /db\.rpc\("create_purchase_order"/);
+  assert.doesNotMatch(admin, /db\.from\("purchase_orders"\)\.insert/);
+  assert.doesNotMatch(admin, /db\.from\("purchase_order_items"\)\.insert/);
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.create_purchase_order/i);
+  assert.match(migration, /between 1 and 50 products/i);
+  assert.match(migration, /INSERT INTO public\.purchase_order_items/i);
+});
+
+test("purchase receipt and sale snapshots preserve variant-level inventory", () => {
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS variant_id uuid REFERENCES public\.product_variants/i);
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS variant_label text NOT NULL DEFAULT ''/);
+  assert.match(migration, /v_item\.variant_id/i);
+  assert.match(migration, /variant_id IS NOT DISTINCT FROM v_variant_id/i);
+  assert.match(admin, /data-purchase-variant/);
+  assert.match(admin, /product_variants\(\*\)/);
+  assert.match(admin, /product_variants\(label\)/);
+  assert.match(admin, /data-send-purchase/);
+  assert.match(migration, /v_order\.status NOT IN \('sent','partially_received'\)/);
+});
+
+test("inventory is not reduced until an explicitly confirmed sale", () => {
+  assert.match(admin, /data-register-sale/);
+  assert.match(admin, /db\.rpc\("register_sale_from_lead"/);
+  assert.match(migration, /IF NOT public\.is_laus_admin\(\) THEN/);
+  assert.match(migration, /v_lead\.order_status NOT IN \('confirmed','paid','preparing','shipped','delivered'\)/);
+  assert.match(migration, /UPDATE public\.inventory SET quantity_on_hand=quantity_on_hand-v_quantity/);
+});
+
+test("image upload enforces authentication, product ownership, MIME and 8 MB limit", () => {
+  assert.match(signer, /authorization\.startsWith\("Bearer "\)/);
+  assert.match(signer, /admin_profiles\?select=user_id/);
+  assert.match(signer, /products\?id=eq\./);
+  assert.match(signer, /image\/jpeg/);
+  assert.match(signer, /image\/avif/);
+  assert.match(signer, /8 \* 1024 \* 1024/);
+});
+
+test("abandoned-cart contact is consent-gated", () => {
+  assert.match(storeHtml, /name="contact_consent"/);
+  assert.match(storefront, /contact_consent:consent/);
+  assert.match(storefront, /consent\?String\(d\.get\("customer_email"\)/);
+  assert.match(storefront, /contact_consent/);
+});
+
+test("external analytics is gated by explicit preference", () => {
+  assert.match(storeHtml, /id="analytics-accept"/);
+  assert.match(storeHtml, /id="analytics-reject"/);
+  assert.match(storefront, /configureExternalAnalytics/);
+  assert.match(storefront, /analytics-consent/);
+});
+
+test("admin and storefront remain within the approved design and motion scope", () => {
+  assert.match(adminHtml, /id="sales"/);
+  assert.match(adminHtml, /id="purchase-lines"/);
+  assert.match(adminHtml, /data-purchase-variant/);
+  assert.match(motion, /\.shell \.metric/);
+  assert.doesNotMatch(motion, /\.product-card|\.hero-editorial|\.benefits span/);
+  assert.match(read("assets/admin.css"), /safe-area-inset-bottom/);
+  assert.match(read("assets/storefront.css"), /overflow-x:clip/);
+});
+
+test("catalog PDF, QR, SEO and WhatsApp checkout remain present", () => {
+  assert.match(admin, /function createCatalogPDF/);
+  assert.match(admin, /i\+=6/);
+  assert.match(adminHtml, /id="export-catalog-qr"/);
+  assert.match(storeHtml, /application\/ld\+json/);
+  assert.match(storeHtml, /property="og:title"/);
+  assert.match(storefront, /https:\/\/wa\.me\//);
+});
