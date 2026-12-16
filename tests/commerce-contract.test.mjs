@@ -16,6 +16,7 @@ const leadStateMigration = read("db/migrations/0016_public_lead_status_server_ow
 const salePublicationMigration = read("db/migrations/0017_sale_requires_published_products.sql");
 const signer = read("backend/functions/image-signer/index.mjs");
 const motion = read("assets/motion.js");
+const fixedMotion = motion;
 
 test("public requests cannot set private order, payment or assignment fields", () => {
   assert.match(migration, /REVOKE INSERT ON public\.whatsapp_leads FROM PUBLIC, anonymous/i);
@@ -182,4 +183,10 @@ test("customer profiles expose purchase history with variant, payment and status
 test("a WhatsApp request cannot become a sale if its product is unpublished", () => {
   assert.match(salePublicationMigration, /v_product\.status<>'published'/);
   assert.match(salePublicationMigration, /El producto ya no está publicado/);
+});
+
+test("dashboard count-up parses numeric digits and remains scoped to statistics", () => {
+  assert.match(fixedMotion, /raw\.replace\(\/\[\^0-9\.\-\]\/g/);
+  assert.match(fixedMotion, /\.shell \.metric/);
+  assert.doesNotMatch(fixedMotion, /querySelectorAll\(["']\.hero|querySelectorAll\(["']\.product-card/);
 });
