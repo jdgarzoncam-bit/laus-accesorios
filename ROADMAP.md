@@ -15,6 +15,16 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 
 ## Prioridad 1 — Estabilización de acceso y publicación
 
+### Correcciones integrales de interfaz y acceso (16 dic 2026)
+- [x] Corregir el bloqueo del panel: el código eliminaba la vista `#sales` mientras `renderCommerceModules()` escribía sus métricas; esto provocaba `Cannot set properties of null (setting 'textContent')` durante la carga y mantenía el acceso bloqueado.
+- [x] Restaurar la vista de ventas y endurecer el manejo de errores de Neon Auth y carga de datos.
+- [x] Unificar controles, campos, botones, tarjetas y colores del panel con la identidad blush/rosa editorial de la tienda.
+- [x] Adaptar la navegación del panel a pantallas pequeñas con barra inferior desplazable y safe-area.
+- [x] Reforzar el responsive de la tienda en tablet, móvil y pantallas estrechas.
+- [x] Limitar GSAP a las estadísticas del panel; retirar animaciones GSAP generales de hero, tarjetas y productos.
+- [x] Eliminar la carga duplicada del generador QR y actualizar versiones de recursos para evitar caché antigua.
+- [x] Ampliar validaciones estáticas para proteger vista de ventas, scripts únicos, responsive y alcance de animaciones.
+
 - [x] Confirmar que `main` contiene tienda, panel, CSS, JavaScript y hero Dreamy.
 - [x] Corregir README y documentación de arquitectura desactualizados.
 - [x] Confirmar GitHub Pages habilitado con fuente GitHub Actions.
