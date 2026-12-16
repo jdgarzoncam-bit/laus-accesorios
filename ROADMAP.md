@@ -36,6 +36,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Metadatos SEO, Open Graph, Twitter Card y datos estructurados de tienda.
 - [x] Configuración de GA4 y Meta Pixel con banner de consentimiento; los scripts externos solo se cargan tras aceptación explícita.
 - [x] QR descargable para producto publicado y para la tienda.
+- [x] Preferencias de privacidad reabribles desde el pie de la tienda.
 - [x] Mantener las solicitudes por WhatsApp como canal de cierre de compra de esta etapa.
 
 ### Pendiente de validación y refinamiento
@@ -51,6 +52,8 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Tablas nuevas de clientes, proveedores, órdenes de compra, detalle de compra, cupones y carritos abandonados.
 - [x] Relación opcional de producto con proveedor registrado.
 - [x] Vistas administrativas de clientes, proveedores, órdenes de compra, cupones y ventas.
+- [x] Edición de clientes y proveedores.
+- [x] Órdenes de compra con múltiples productos y costos por línea.
 - [x] Ciclo de estados para solicitudes: solicitud, confirmado, pagado, preparando, enviado, entregado y cancelado.
 - [x] Campos de estado de pago, transportadora, guía, dirección y notas internas.
 - [x] Conversión explícita de solicitud confirmada a venta; no se crea una venta por un clic a WhatsApp.
