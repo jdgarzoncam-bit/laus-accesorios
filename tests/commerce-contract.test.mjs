@@ -13,6 +13,7 @@ const purchaseEditMigration = read("db/migrations/0013_edit_draft_purchase_order
 const stockPageMigration = read("db/migrations/0014_paginated_public_stock.sql");
 const inventoryMigration = read("db/migrations/0015_atomic_inventory_and_variants.sql");
 const leadStateMigration = read("db/migrations/0016_public_lead_status_server_owned.sql");
+const salePublicationMigration = read("db/migrations/0017_sale_requires_published_products.sql");
 const signer = read("backend/functions/image-signer/index.mjs");
 const motion = read("assets/motion.js");
 
@@ -176,4 +177,9 @@ test("customer profiles expose purchase history with variant, payment and status
   assert.match(admin, /v\.sale_items\|\|\[\]/);
   assert.match(admin, /payment_status/);
   assert.match(admin, /data-customer-edit/);
+});
+
+test("a WhatsApp request cannot become a sale if its product is unpublished", () => {
+  assert.match(salePublicationMigration, /v_product\.status<>'published'/);
+  assert.match(salePublicationMigration, /El producto ya no está publicado/);
 });
