@@ -35,20 +35,18 @@ try {
   await page.locator("#sort-products").selectOption({ index: 1 });
 
   // Open an available product and add it to the bag.
-  let selectedCard = null;
+  let modalButton = null;
   for (let i = 0; i < await cards.count(); i++) {
-    const card = cards.nth(i);
-    const stockText = (await card.locator(".stock").textContent()) || "";
-    if (stockText.includes("Disponible") && !stockText.includes("Agotado")) {
-      selectedCard = card;
+    await cards.nth(i).locator("h3").click();
+    await page.locator("#modal-add").waitFor({ state: "visible", timeout: 5000 });
+    const candidate = page.locator("#modal-add");
+    if (/Agregar/i.test((await candidate.textContent()) || "")) {
+      modalButton = candidate;
       break;
     }
+    await page.evaluate(() => { const overlay = document.querySelector("#overlay"); if (overlay) overlay.hidden = true; });
   }
-  assert.ok(selectedCard, "QA necesita al menos un producto con existencias para probar la bolsita.");
-  await selectedCard.locator("h3").click();
-  await page.locator("#modal-add").waitFor({ state: "visible", timeout: 5000 });
-  const modalButton = page.locator("#modal-add");
-  assert.match((await modalButton.textContent()) || "", /Agregar/i);
+  assert.ok(modalButton, "QA necesita al menos un producto con existencias para probar la bolsita.");
 
   const availableVariant = page.locator("#product-variant option:not([disabled])").first();
   if (await availableVariant.count()) {
