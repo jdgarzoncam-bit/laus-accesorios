@@ -37,7 +37,7 @@ test("sales are recalculated from trusted products, promotions, coupons and lock
 });
 
 test("purchase order creation is one atomic RPC, not two client-side inserts", () => {
-  assert.match(admin, /db\.rpc\("create_purchase_order"/);
+  assert.match(admin, /db\.rpc\(recordId\?"update_purchase_order_draft":"create_purchase_order"/);
   assert.doesNotMatch(admin, /db\.from\("purchase_orders"\)\.insert/);
   assert.doesNotMatch(admin, /db\.from\("purchase_order_items"\)\.insert/);
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.create_purchase_order/i);
