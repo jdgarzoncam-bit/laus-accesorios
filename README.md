@@ -17,7 +17,7 @@ Tienda digital de joyería, accesorios y moda. Este repositorio contiene el proy
 - La publicación desde `main` es una **previsualización pública de desarrollo**, no el lanzamiento oficial de LAUS. El repositorio también es actualmente público.
 - El frontend apunta actualmente a **Neon QA**. No cambiar a Neon producción ni promover datos sin autorización expresa.
 - No borrar ni reemplazar productos, imágenes, usuarios, registros o configuración existentes durante QA.
-- CI ejecuta validaciones estáticas, **22 pruebas de contrato Node.js** y Playwright E2E de la tienda pública y la puerta de acceso administrativa.
+- CI ejecuta validaciones estáticas, **23 pruebas de contrato Node.js** y Playwright E2E de la tienda pública y la puerta de acceso administrativa.
 - La prueba automatizada comprueba el formulario de acceso, pero no inicia sesión con credenciales personales ni crea usuarios administrativos de prueba.
 
 ## Arquitectura vigente
