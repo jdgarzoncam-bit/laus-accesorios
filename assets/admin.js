@@ -44,16 +44,20 @@ function downloadProductSocial(p){
   const x=c.getContext("2d"),g=x.createLinearGradient(0,0,1080,1350);
   g.addColorStop(0,"#dceef5");g.addColorStop(.48,"#fff4f7");g.addColorStop(1,"#edb9cf");
   x.fillStyle=g;x.fillRect(0,0,1080,1350);x.fillStyle="#ffffffed";x.beginPath();x.roundRect(48,48,984,1254,48);x.fill();
-  x.save();x.beginPath();x.roundRect(92,92,896,900,36);x.clip();
-  const scale=Math.min(896/image.width,900/image.height),w=image.width*scale,h=image.height*scale;
-  x.drawImage(image,92+(896-w)/2,92+(900-h)/2,w,h);x.restore();
+  x.save();x.beginPath();x.roundRect(92,92,896,760,36);x.clip();
+  const scale=Math.min(896/image.width,760/image.height),w=image.width*scale,h=image.height*scale;
+  x.drawImage(image,92+(896-w)/2,92+(760-h)/2,w,h);x.restore();
+  const settings=$("#store-settings-form"),phone=settings?.elements.whatsapp_number?.value||window.LAUS_CONFIG.whatsappNumber,rawInstagram=settings?.elements.instagram_handle?.value||"@lau.s_accesorios",instagram=rawInstagram.startsWith("@")?rawInstagram:"@"+rawInstagram,site=new URL("./index.html",location.href).href;
+  x.textAlign="center";x.fillStyle="#30292d";x.font="600 34px Sora,Arial,sans-serif";x.fillText(String(p.name||"").slice(0,60),540,925,850);
+  x.fillStyle="#8d747b";x.font="500 19px 'DM Sans',Arial,sans-serif";x.fillText("REFERENCIA · "+String(p.reference||""),540,970,850);
   const logo=new Image();
   logo.onload=()=>{
-   x.drawImage(logo,390,1008,300,129);
-   x.textAlign="center";x.fillStyle="#a16f86";x.font="600 26px Georgia,serif";
-   const collection=String(p.brand_name||p.categories?.name||"COLECCIÓN LAU'S").toUpperCase();x.fillText(collection.slice(0,42),540,1165);
-   x.fillStyle="#756a78";x.font="18px Georgia,serif";x.fillText("PEDIDOS POR WHATSAPP · 302 743 3621",540,1220);
-   x.fillStyle="#a16f86";x.font="16px 'DM Sans',Arial,sans-serif";x.fillText("jdgarzoncam-bit.github.io/laus-accesorios",540,1260);
+   x.drawImage(logo,410,1000,260,112);
+   x.fillStyle="#a16f86";x.font="600 22px Georgia,serif";
+   const collection=String(p.brand_name||p.categories?.name||"COLECCIÓN LAU'S").toUpperCase();x.fillText(collection.slice(0,42),540,1160,850);
+   x.fillStyle="#756a78";x.font="18px Georgia,serif";x.fillText("PEDIDOS POR WHATSAPP · "+phone,540,1205,850);
+   x.fillStyle="#a16f86";x.font="17px 'DM Sans',Arial,sans-serif";x.fillText(instagram,540,1245,850);
+   x.fillStyle="#8d747b";x.font="14px 'DM Sans',Arial,sans-serif";x.fillText(site.replace(/^https?:\\/\\//,""),540,1280,850);
    c.toBlob(blob=>{if(!blob)return toast("No se pudo generar la imagen.");const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=(p.reference||"producto")+"-laus-instagram.png";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},"image/png");
   };
   logo.onerror=()=>toast("No se pudo cargar el logotipo oficial de LAU'S.");
@@ -62,7 +66,6 @@ function downloadProductSocial(p){
  image.onerror=()=>toast("No se pudo leer la fotografía desde Object Storage. Revisa la URL pública y CORS.");
  image.src=publicImage(im);
 }
-
 function renderInventoryMovements(rows){const body=$("#inventory-movements");if(!body)return;const labels={opening:"Existencia inicial",restock:"Reposición",adjustment:"Ajuste",return:"Devolución",damage:"Merma",sale:"Venta"};body.innerHTML=rows.map(x=>{const inv=x.inventory||{},product=inv.products||{},variant=inv.product_variants?.label;return '<tr><td>'+new Date(x.created_at).toLocaleString("es-CO")+'</td><td>'+esc(product.reference||"")+'</td><td>'+esc((product.name||"Producto")+(variant?" / "+variant:""))+'</td><td>'+esc(labels[x.movement_type]||x.movement_type)+'</td><td>'+((x.quantity_delta>0?"+":"")+x.quantity_delta)+'</td><td>'+esc(x.note||"")+'</td></tr>'}).join("")||'<tr><td colspan="6">No hay movimientos registrados.</td></tr>'}
 function renderInventory(rows){const body=$("#inventory .tablewrap tbody");if(!body)return;body.innerHTML=rows.map(x=>'<tr><td>'+esc(x.products?.reference||"")+'</td><td>'+esc(x.products?.name||"")+'</td><td>'+esc(x.product_variants?.label||"Producto general")+'</td><td>'+esc(x.products?.categories?.name||"")+'</td><td>'+x.quantity_on_hand+'</td><td>'+(x.quantity_on_hand<=x.low_stock_threshold?"Stock bajo":"Disponible")+'</td></tr>').join("")||'<tr><td colspan="6">Sin existencias registradas.</td></tr>'}
 
@@ -249,12 +252,14 @@ async function createCatalogPDF(){
  const phone=settings?.elements.whatsapp_number?.value||"302 743 3621";
  const instagram=settings?.elements.instagram_handle?.value||"@lau.s_accesorios";
  const currentYear=new Date().getFullYear();
- const grouped=new Map();
- rows.forEach(p=>{const category=p.categories?.name||"Sin categoría";if(!grouped.has(category))grouped.set(category,[]);grouped.get(category).push(p)});
+ const collectionRows=(window.LAUS_COLLECTIONS||[]).filter(c=>c.is_active!==false&&(c.collection_products||[]).length);
+ const pageGroups=[],assigned=new Set();
+ const appendPages=(title,label,items)=>{for(let i=0;i<items.length;i+=6)pageGroups.push({title,label,items:items.slice(i,i+6),part:Math.floor(i/6)+1,total:Math.ceil(items.length/6)})};
+ collectionRows.forEach(collection=>{const ids=new Set(collection.collection_products.map(link=>link.product_id)),items=rows.filter(p=>ids.has(p.id));if(items.length){items.forEach(p=>assigned.add(p.id));appendPages(collection.name,collection.collection_type==="brand"?"MARCA / PROVEEDOR":"COLECCIÓN LAU'S",items)}});
+ const remainder=rows.filter(p=>!assigned.has(p.id)),grouped=new Map();
+ remainder.forEach(p=>{const category=p.categories?.name||"Sin categoría";if(!grouped.has(category))grouped.set(category,[]);grouped.get(category).push(p)});
  const order=new Map(categories.map((c,i)=>[c.name,i]));
- const names=[...grouped.keys()].sort((a,b)=>(order.get(a)??999)-(order.get(b)??999)||a.localeCompare(b,"es"));
- const pageGroups=[];
- names.forEach(category=>{const list=grouped.get(category);for(let i=0;i<list.length;i+=6)pageGroups.push({category,items:list.slice(i,i+6),part:Math.floor(i/6)+1,total:Math.ceil(list.length/6)})});
+ [...grouped.keys()].sort((a,b)=>(order.get(a)??999)-(order.get(b)??999)||a.localeCompare(b,"es")).forEach(category=>appendPages(category,"PRODUCTOS POR CATEGORÍA",grouped.get(category)));
  const cover="<section class='cover'><div class='cover-orbit orbit-a'></div><div class='cover-orbit orbit-b'></div><small class='cover-kicker'>LAU'S ACCESORIOS PRESENTA</small><h1>CATÁLOGO</h1><div class='cover-rule'></div><p class='cover-season'>COLECCIÓN "+currentYear+"</p><div class='cover-logo'><img src='"+assetBase+"assets/laus-logo.svg' alt='LAU’S Accesorios'></div><p class='cover-tagline'>ELEGANCIA EN CADA DETALLE</p><div class='cover-contact'><span>"+esc(instagram)+"</span><span>WhatsApp · "+esc(phone)+"</span></div><small class='cover-note'>JOYAS · ACCESORIOS · ESTILO</small></section>";
  let pageNo=0;
  const pages=pageGroups.map(group=>{
@@ -263,7 +268,7 @@ async function createCatalogPDF(){
    const im=p.product_images?.[0],url=im?publicImage(im):"";
    const brand=String(p.brand_name||"").trim();
    const price=Number(p.price_cop||p.price||0);
-   return "<article class='product-card'><div class='product-photo'>"+(url?"<img src='"+esc(url)+"' alt='"+esc(p.name)+"' onerror=\"this.hidden=true;this.nextElementSibling.hidden=false\">":"")+"<span class='no-photo' "+(url?"hidden":"")+">Fotografía no disponible</span></div><div class='product-copy'><h3>"+esc(p.name)+"</h3><p>"+esc(p.reference)+" · "+esc(brand||group.category)+"</p><strong>"+money(price)+"</strong></div></article>";
+   return "<article class='product-card'><div class='product-photo'>"+(url?"<img src='"+esc(url)+"' alt='"+esc(p.name)+"' onerror=\"this.hidden=true;this.nextElementSibling.hidden=false\">":"")+"<span class='no-photo' "+(url?"hidden":"")+">Fotografía no disponible</span></div><div class='product-copy'><h3>"+esc(p.name)+"</h3><p>"+esc(p.reference)+" · "+esc(brand||group.title)+"</p><strong>"+money(price)+"</strong></div></article>";
   }).join("");
   return "<section class='catalog-page'><header class='page-heading'><small>COLECCIÓN LAU'S</small><h2>"+esc(group.category)+"</h2><p>"+group.items.length+" productos · "+(group.part>1?"Continuación de categoría":"Selección por categoría")+"</p></header><div class='product-grid'>"+cards+"</div><footer class='page-footer'><span>LAU'S ACCESORIOS</span><span>PEDIDOS POR WHATSAPP · "+esc(phone)+"</span><span>"+pageNo+" / "+pageGroups.length+"</span></footer></section>";
  }).join("");
