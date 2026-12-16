@@ -44,7 +44,7 @@ const motion = fs.readFileSync(path.join(root, "assets/motion.js"), "utf8");
 if (admin.split("qrcodejs").length - 1 !== 1) failures.push("admin.html -> el generador QR debe cargarse una sola vez");
 if (!admin.includes('id="sales"') || !admin.includes('data-view="sales"')) failures.push("admin.html -> falta la vista de ventas");
 if (adminJs.includes('$("#sales")?.remove()')) failures.push("assets/admin.js -> no debe eliminar la vista de ventas que renderCommerceModules necesita");
-if (!adminJs.includes('db.rpc("create_purchase_order"')) failures.push("assets/admin.js -> la creación de órdenes debe usar la operación transaccional");
+if (!adminJs.includes('db.rpc(recordId?"update_purchase_order_draft":"create_purchase_order"')) failures.push("assets/admin.js -> la creación y edición de órdenes debe usar RPC transaccional");
 const e2e = fs.readFileSync(path.join(root, "tests/e2e-public.mjs"), "utf8");
 if (!e2e.includes("catalog_events") || !e2e.includes("route.fulfill")) failures.push("tests/e2e-public.mjs -> las pruebas deben interceptar analítica para no crear registros de prueba");
 if (e2e.includes("whatsapp_leads") || e2e.includes("#checkout")) failures.push("tests/e2e-public.mjs -> las pruebas públicas no deben crear pedidos ni leads reales");
