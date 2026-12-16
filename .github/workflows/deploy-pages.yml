@@ -41,3 +41,19 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Set up Node for browser validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify deployed storefront and admin gate
+        env:
+          LAUS_SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node tests/e2e-public.mjs
