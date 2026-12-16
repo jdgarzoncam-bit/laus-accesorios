@@ -21,6 +21,7 @@ jobs:
           node --check scripts/validate-static.mjs
           node --check backend/functions/image-signer/index.mjs
           node scripts/validate-static.mjs
+          node --test tests/*.test.mjs
       - name: Validate required static files
         run: |
           test -s index.html
