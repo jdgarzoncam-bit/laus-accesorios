@@ -38,7 +38,7 @@ for (const id of ["sort-products", "coupon-code", "apply-coupon", "cart-recovery
   if (!storefront.includes('id="' + id + '"')) failures.push("index.html -> falta control requerido: " + id);
 }
 const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
-const adminIds = new Set([...admin.matchAll(/\\bid=["']([^"']+)["']/gi)].map(m => m[1]));
+const adminIds = new Set([...admin.matchAll(/\bid=["']([^"']+)["']/gi)].map(m => m[1]));
 for (const match of admin.matchAll(/data-view=["']([^"']+)["']/gi)) {
   if (!adminIds.has(match[1])) failures.push("admin.html -> navegación sin vista: " + match[1]);
 }
