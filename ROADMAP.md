@@ -126,7 +126,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Funciones críticas SECURITY DEFINER con validación de administrador y ejecución restringida a authenticated.
 - [x] GitHub Actions valida sintaxis JavaScript y archivos estáticos; ejecuciones recientes de Static QA han pasado.
 - [x] Añadir Playwright E2E post-despliegue para catálogo, búsqueda, ordenamiento, ficha, carrito persistente, eliminación, responsive y puerta de acceso administrativo.
-- [x] Confirmar E2E post-despliegue en Chromium: catálogo, búsqueda, ordenamiento, ficha, imagen/CORS/canvas, carrito persistente, eliminación, responsive y puerta administrativa.
+- [x] Confirmar E2E post-despliegue en Chromium: catálogo, búsqueda, ordenamiento, ficha, todas las imágenes públicas del catálogo y lectura CORS/canvas, carrito persistente, eliminación, responsive y puerta administrativa.
 - [x] Verificar por catálogo de PostgreSQL que las 25 tablas públicas tienen RLS habilitado.
 - [x] Verificar privilegios anónimos y ejecución restringida de funciones comerciales: el rol anónimo no puede administrar productos, perfiles ni ejecutar funciones críticas.
 - [ ] Ejecutar pruebas de solicitudes HTTP con sesiones anónimas y administrativas reales para cada política.
@@ -189,6 +189,6 @@ Las tablas nuevas se crearon vacías; no se cargaron datos de ejemplo. Los regis
 - [x] Probar rechazo de edición en órdenes enviadas.
 - [x] Probar ajustes de stock con historial y rechazo de stock negativo.
 - [x] Añadir suite de contratos Node.js y pruebas Playwright post-despliegue.
-- [x] Inspeccionar Static QA: 24 pruebas de contrato aprobadas (24/24) en el commit `cf4435000a25e33f0b78c0eccf69d627b5629c61`.
-- [x] Inspeccionar GitHub Pages y Playwright post-deploy: workflow `49854134216` completado en success sobre el commit `cf4435000a25e33f0b78c0eccf69d627b5629c61`.
+- [x] Inspeccionar Static QA: 24 pruebas de contrato aprobadas (24/24) en el commit `6e7c16667ef534472f14b2f655fb5cc29ce924fc`.
+- [x] Inspeccionar GitHub Pages y Playwright post-deploy: workflow `49854472375` completado en success sobre el commit `6e7c16667ef534472f14b2f655fb5cc29ce924fc`.
 - [x] Revalidar el workflow final tras las últimas actualizaciones de documentación y confirmar el SHA definitivo.
