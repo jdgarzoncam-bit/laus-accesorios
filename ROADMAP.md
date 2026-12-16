@@ -189,6 +189,6 @@ Las tablas nuevas se crearon vacías; no se cargaron datos de ejemplo. Los regis
 - [x] Probar rechazo de edición en órdenes enviadas.
 - [x] Probar ajustes de stock con historial y rechazo de stock negativo.
 - [x] Añadir suite de contratos Node.js y pruebas Playwright post-despliegue.
-- [x] Inspeccionar Static QA: 23 pruebas de contrato aprobadas (23/23) en el commit `3baf24010b232556a81371f83a7a00d16a756cb4`.
-- [x] Inspeccionar GitHub Pages y Playwright post-deploy: workflow `49853282197` completado en success sobre el commit `3baf24010b232556a81371f83a7a00d16a756cb4`.
+- [x] Inspeccionar Static QA: 24 pruebas de contrato aprobadas (24/24) en el commit `cf4435000a25e33f0b78c0eccf69d627b5629c61`.
+- [x] Inspeccionar GitHub Pages y Playwright post-deploy: workflow `49854134216` completado en success sobre el commit `cf4435000a25e33f0b78c0eccf69d627b5629c61`.
 - [x] Revalidar el workflow final tras las últimas actualizaciones de documentación y confirmar el SHA definitivo.
