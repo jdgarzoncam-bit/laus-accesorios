@@ -20,7 +20,7 @@
 - `assets/motion.js`: animaciones GSAP y movimiento de interfaz.
 - Analítica externa GA4/Meta Pixel: se carga únicamente después de consentimiento explícito.
 - `backend/functions/image-signer/`: firmador de URLs temporales para Object Storage.
-- `db/migrations/0006–0016`: módulos comerciales, cupones, operaciones transaccionales, relación con proveedores, costos de venta y configuración de analítica con consentimiento.
+- `db/migrations/0006–0017`: módulos comerciales, cupones, operaciones transaccionales, relación con proveedores, costos de venta y configuración de analítica con consentimiento.
 - `db/migrations/`: cambios versionados del esquema y políticas.\n- `tests/commerce-contract.test.mjs`: pruebas de contratos de seguridad, comercio, variantes, reportes y consentimiento.\n- `tests/e2e-public.mjs`: aceptación Playwright post-despliegue, sin crear pedidos/leads reales.
 - `scripts/`: verificaciones estáticas.
 - `.github/workflows/`: automatización CI.
