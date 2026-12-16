@@ -34,7 +34,7 @@ for (const file of htmlFiles) {
 }
 
 const storefront = fs.readFileSync(path.join(root, "index.html"), "utf8");
-for (const id of ["sort-products", "coupon-code", "apply-coupon", "cart-recovery-form", "checkout"]) {
+for (const id of ["sort-products", "coupon-code", "apply-coupon", "cart-recovery-form", "analytics-consent", "analytics-accept", "analytics-reject", "checkout"]) {
   if (!storefront.includes('id="' + id + '"')) failures.push("index.html -> falta control requerido: " + id);
 }
 const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
@@ -44,7 +44,7 @@ for (const match of admin.matchAll(/data-view=["']([^"']+)["']/gi)) {
 for (const id of ["sales", "customers", "suppliers", "purchases", "coupons", "orders", "catalog", "inventory", "promotions", "collections", "reports", "settings"]) {
   if (!admin.includes('id="' + id + '"')) failures.push("admin.html -> falta módulo: " + id);
 }
-for (const file of ["db/migrations/0006_commerce_operations.sql", "db/migrations/0007_coupon_tracking.sql", "db/migrations/0008_atomic_sales_and_receiving.sql", "db/migrations/0009_product_supplier_relation.sql", "db/migrations/0010_sale_cost_snapshots.sql"]) {
+for (const file of ["db/migrations/0006_commerce_operations.sql", "db/migrations/0007_coupon_tracking.sql", "db/migrations/0008_atomic_sales_and_receiving.sql", "db/migrations/0009_product_supplier_relation.sql", "db/migrations/0010_sale_cost_snapshots.sql", "db/migrations/0011_consent_gated_analytics.sql"]) {
   if (!fs.existsSync(path.join(root, file))) failures.push("Falta migración documentada: " + file);
 }
 for (const file of ["assets/storefront.js", "assets/admin.js", "assets/motion.js", "assets/config.js", "backend/functions/image-signer/index.mjs"]) {
