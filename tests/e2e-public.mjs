@@ -28,36 +28,40 @@ try {
   const cards = page.locator("#product-grid .product-card");
   assert.ok(await cards.count() > 0, "El catálogo público debe mostrar productos reales de Neon QA.");
 
-  // Verify public product images load and remain canvas-readable for Instagram exports.
-  const firstImage = page.locator("#product-grid .product-card img").first();
-  await firstImage.evaluate(img => { img.loading = "eager"; });
-  await firstImage.scrollIntoViewIfNeeded();
-  const imageCheck = await firstImage.evaluate(async img => {
-    if (!img.complete) {
-      await new Promise(resolve => {
-        img.addEventListener("load", resolve, { once: true });
-        img.addEventListener("error", resolve, { once: true });
-        setTimeout(resolve, 20000);
-      });
-    }
-    if (!img.naturalWidth) return { loaded: false, canvasReadable: false, src: img.currentSrc || img.src, complete: img.complete };
-    const probe = new Image();
-    probe.crossOrigin = "anonymous";
-    probe.src = img.currentSrc || img.src;
-    try {
-      await new Promise((resolve, reject) => { probe.onload = resolve; probe.onerror = reject; });
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 2;
-      canvas.getContext("2d").drawImage(probe, 0, 0, 2, 2);
-      canvas.toDataURL("image/png");
-      return { loaded: true, canvasReadable: true, src: probe.src };
-    } catch (error) {
-      return { loaded: true, canvasReadable: false, reason: String(error), src: probe.src };
-    }
-  });
-  assert.ok(imageCheck.loaded, "Las fotografías públicas del catálogo deben cargar.");
-  assert.ok(imageCheck.canvasReadable, "Object Storage debe permitir CORS para generar piezas de Instagram desde canvas: " + JSON.stringify(imageCheck));
-
+  // Verify every public product image loads and remains canvas-readable for Instagram exports.
+  const productImages = page.locator("#product-grid .product-card img");
+  const imageCount = await productImages.count();
+  assert.ok(imageCount > 0, "El catálogo debe mostrar fotografías de producto.");
+  for (let index = 0; index < imageCount; index++) {
+    const productImage = productImages.nth(index);
+    await productImage.evaluate(img => { img.loading = "eager"; });
+    await productImage.scrollIntoViewIfNeeded();
+    const imageCheck = await productImage.evaluate(async img => {
+      if (!img.complete) {
+        await new Promise(resolve => {
+          img.addEventListener("load", resolve, { once: true });
+          img.addEventListener("error", resolve, { once: true });
+          setTimeout(resolve, 20000);
+        });
+      }
+      if (!img.naturalWidth) return { loaded: false, canvasReadable: false, src: img.currentSrc || img.src, complete: img.complete };
+      const probe = new Image();
+      probe.crossOrigin = "anonymous";
+      probe.src = img.currentSrc || img.src;
+      try {
+        await new Promise((resolve, reject) => { probe.onload = resolve; probe.onerror = reject; });
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 2;
+        canvas.getContext("2d").drawImage(probe, 0, 0, 2, 2);
+        canvas.toDataURL("image/png");
+        return { loaded: true, canvasReadable: true, src: probe.src };
+      } catch (error) {
+        return { loaded: true, canvasReadable: false, reason: String(error), src: probe.src };
+      }
+    });
+    assert.ok(imageCheck.loaded, "La fotografía " + (index + 1) + " debe cargar: " + JSON.stringify(imageCheck));
+    assert.ok(imageCheck.canvasReadable, "Object Storage debe permitir CORS para exportar cada fotografía a Instagram: " + JSON.stringify(imageCheck));
+  }
 
   // Search and sorting must update the visible catalog without page errors.
   await page.locator("#search").fill("__LAUS_E2E_NO_MATCH__");
