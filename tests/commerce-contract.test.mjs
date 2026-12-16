@@ -10,6 +10,7 @@ const adminHtml = read("admin.html");
 const storeHtml = read("index.html");
 const migration = read("db/migrations/0012_commerce_integrity_and_purchase_orders.sql");
 const purchaseEditMigration = read("db/migrations/0013_edit_draft_purchase_orders.sql");
+const stockPageMigration = read("db/migrations/0014_paginated_public_stock.sql");
 const signer = read("backend/functions/image-signer/index.mjs");
 const motion = read("assets/motion.js");
 
@@ -134,4 +135,13 @@ test("abandoned-cart contact links are only rendered after express consent", () 
   assert.match(admin, /const cartContactAction=x=>{if\(!x\.contact_consent\)return ""/);
   assert.match(admin, /https:\/\/wa\.me\//);
   assert.match(admin, /mailto:/);
+});
+
+test("storefront and admin paginate all datasets beyond Neon Data API's 100-row cap", () => {
+  assert.match(admin, /async function fetchAllRows/);
+  assert.match(admin, /queryFactory\(\)\.range\(page\*pageSize/);
+  assert.match(storefront, /async function fetchAllRows/);
+  assert.match(storefront, /get_public_product_stock_page/);
+  assert.match(stockPageMigration, /LIMIT LEAST\(GREATEST\(COALESCE\(p_limit,100\),1\),100\)/);
+  assert.match(stockPageMigration, /OFFSET GREATEST\(COALESCE\(p_offset,0\),0\)/);
 });
