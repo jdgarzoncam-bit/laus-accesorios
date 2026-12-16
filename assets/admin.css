@@ -243,3 +243,7 @@ button:not(.nav):not(.close):not(.logout-admin):focus-visible,a:focus-visible,in
 .metric.blue small{color:#55788a}
 .metric.gold{background:linear-gradient(135deg,#f8f0df,#ead9b5);color:#705b37}
 .metric.gold small{color:#806b49}
+
+.customer-history[open] .customer-history-item{margin-left:2px;padding-left:12px;border-left:2px solid #eadfe1}
+.customer-history-item small{overflow-wrap:anywhere}
+.customer-history-item b{line-height:1.45}
