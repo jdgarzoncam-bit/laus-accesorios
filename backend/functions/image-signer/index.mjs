@@ -1,13 +1,52 @@
-const cors = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-methods": "POST, OPTIONS",
-  "access-control-allow-headers": "authorization, content-type",
-  "access-control-max-age": "600"
+const DEFAULT_ALLOWED_ORIGINS = [
+  "https://jdgarzoncam-bit.github.io",
+  "http://localhost:5173",
+  "http://localhost:8000",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:8000"
+];
+const configuredOrigins = (process.env.LAUS_ALLOWED_ORIGINS || "")
+  .split(",")
+  .map(value => value.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set(configuredOrigins.length ? configuredOrigins : DEFAULT_ALLOWED_ORIGINS);
+const requestOrigin = request => request.headers.get("origin") || "";
+const isAllowedOrigin = origin => !origin || allowedOrigins.has(origin);
+const corsHeaders = request => {
+  const origin = requestOrigin(request);
+  const headers = { vary: "Origin" };
+  if (origin && allowedOrigins.has(origin)) headers["access-control-allow-origin"] = origin;
+  return headers;
 };
-const json = (body, status = 200) => new Response(JSON.stringify(body), {
+const json = (request, body, status = 200) => new Response(JSON.stringify(body), {
   status,
-  headers: { ...cors, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+  headers: {
+    ...corsHeaders(request),
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff"
+  }
 });
+const preflight = request => {
+  const requestedMethod = request.headers.get("access-control-request-method");
+  const requestedHeaders = (request.headers.get("access-control-request-headers") || "")
+    .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+  if (requestedMethod && requestedMethod.toUpperCase() !== "POST") {
+    return new Response(null, { status: 405, headers: corsHeaders(request) });
+  }
+  if (requestedHeaders.some(value => !["authorization", "content-type"].includes(value))) {
+    return new Response(null, { status: 400, headers: corsHeaders(request) });
+  }
+  return new Response(null, {
+    status: 204,
+    headers: {
+      ...corsHeaders(request),
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "authorization, content-type",
+      "access-control-max-age": "600"
+    }
+  });
+};
 const enc = value => new TextEncoder().encode(value);
 const hex = bytes => [...new Uint8Array(bytes)].map(value => value.toString(16).padStart(2, "0")).join("");
 const sha256 = async value => hex(await crypto.subtle.digest("SHA-256", typeof value === "string" ? enc(value) : value));
@@ -56,18 +95,23 @@ async function signedUploadUrl(objectKey, contentType) {
 
 const handler = {
   async fetch(request) {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    const origin = requestOrigin(request);
+    if (!isAllowedOrigin(origin)) return new Response(JSON.stringify({ error: "origin_not_allowed" }), {
+      status: 403,
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", vary: "Origin" }
+    });
+    if (request.method === "OPTIONS") return preflight(request);
+    if (request.method !== "POST") return json(request, { error: "method_not_allowed" }, 405);
     try {
       const authorization = request.headers.get("authorization") || "";
-      if (!authorization.startsWith("Bearer ")) return json({ error: "unauthorized" }, 401);
+      if (!authorization.startsWith("Bearer ")) return json(request, { error: "unauthorized" }, 401);
 
       let productId, contentType, file = null, size = 0;
       if ((request.headers.get("content-type") || "").includes("multipart/form-data")) {
         const form = await request.formData();
         productId = String(form.get("product_id") || "");
         file = form.get("file");
-        if (!file || typeof file.arrayBuffer !== "function") return json({ error: "file_required" }, 400);
+        if (!file || typeof file.arrayBuffer !== "function") return json(request, { error: "file_required" }, 400);
         contentType = String(file.type || "").toLowerCase();
         size = Number(file.size || 0);
       } else {
@@ -78,31 +122,31 @@ const handler = {
       }
 
       const allowed = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
-      if (!/^[0-9a-f-]{36}$/i.test(productId)) return json({ error: "invalid_product" }, 400);
+      if (!/^[0-9a-f-]{36}$/i.test(productId)) return json(request, { error: "invalid_product" }, 400);
       if (!allowed[contentType] || !Number.isFinite(size) || size <= 0 || size > 8 * 1024 * 1024) {
-        return json({ error: "invalid_image", message: "Usa JPG, PNG, WEBP o AVIF de hasta 8 MB." }, 400);
+        return json(request, { error: "invalid_image", message: "Usa JPG, PNG, WEBP o AVIF de hasta 8 MB." }, 400);
       }
 
       const api = process.env.LAUS_DATA_API_URL;
-      if (!api) return json({ error: "data_api_not_configured" }, 503);
+      if (!api) return json(request, { error: "data_api_not_configured" }, 503);
       const token = authorization.slice(7);
       const tokenParts = token.split(".");
-      if (tokenParts.length !== 3) return json({ error: "invalid_session" }, 401);
+      if (tokenParts.length !== 3) return json(request, { error: "invalid_session" }, 401);
       let claims;
       try {
         claims = JSON.parse(atob(tokenParts[1].replace(/-/g, "+").replace(/_/g, "/")));
       } catch {
-        return json({ error: "invalid_session" }, 401);
+        return json(request, { error: "invalid_session" }, 401);
       }
-      if (!claims.sub) return json({ error: "login_required" }, 401);
+      if (!claims.sub) return json(request, { error: "login_required" }, 401);
 
       const adminResponse = await fetch(
         api + "/admin_profiles?select=user_id&user_id=eq." + encodeURIComponent(claims.sub) + "&limit=1",
         { headers: { authorization, accept: "application/json" } }
       );
-      if (!adminResponse.ok) return json({ error: "admin_validation_failed", status: adminResponse.status }, 403);
+      if (!adminResponse.ok) return json(request, { error: "admin_validation_failed", status: adminResponse.status }, 403);
       const adminRows = await adminResponse.json();
-      if (!Array.isArray(adminRows) || adminRows.length !== 1) return json({ error: "admin_required" }, 403);
+      if (!Array.isArray(adminRows) || adminRows.length !== 1) return json(request, { error: "admin_required" }, 403);
 
       const productResponse = await fetch(
         api + "/products?id=eq." + encodeURIComponent(productId) + "&select=id",
@@ -110,7 +154,7 @@ const handler = {
       );
       const productRows = await productResponse.json();
       if (!productResponse.ok || !Array.isArray(productRows) || productRows.length !== 1) {
-        return json({ error: "product_not_found" }, 404);
+        return json(request, { error: "product_not_found" }, 404);
       }
 
       const bucket = "laus-product-images";
@@ -127,12 +171,12 @@ const handler = {
         });
         if (!upload.ok) {
           const detail = (await upload.text().catch(() => "")).slice(0, 300);
-          return json({ error: "storage_upload_failed", status: upload.status, message: detail || "Object Storage rechazó la fotografía." }, 502);
+          return json(request, { error: "storage_upload_failed", status: upload.status, message: detail || "Object Storage rechazó la fotografía." }, 502);
         }
-        return json({ bucket_name: bucket, object_key: objectKey, uploaded: true });
+        return json(request, { bucket_name: bucket, object_key: objectKey, uploaded: true });
       }
 
-      return json({
+      return json(request, {
         object_key: objectKey,
         bucket_name: bucket,
         upload_url: uploadUrl,
@@ -141,7 +185,7 @@ const handler = {
         expires_in: 300
       });
     } catch (error) {
-      return json({ error: "signing_failed", message: error?.message || "Error interno al cargar la fotografía." }, 500);
+      return json(request, { error: "signing_failed", message: error?.message || "Error interno al cargar la fotografía." }, 500);
     }
   }
 };
