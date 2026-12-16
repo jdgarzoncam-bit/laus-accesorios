@@ -5,8 +5,8 @@
 - [x] Confirmar que `main` contiene `index.html`, `admin.html`, los estilos, scripts y el hero Dreamy.
 - [x] Confirmar que el storefront usa HTML/CSS/JS nativo, no React/Vite.
 - [x] Corregir la documentación obsoleta que describía otra arquitectura y otra política de ramas.
-- [ ] Confirmar en GitHub Settings que Pages está habilitado y que publica desde la rama/carpeta correcta.
-- [ ] Confirmar que la URL pública sirve `index.html` y no el README ni un 404.
+- [x] Confirmar en GitHub Settings que Pages está habilitado; la fuente es GitHub Actions.
+- [x] Despliegue de GitHub Pages completado desde `main` (commit `e452704`). La página todavía requiere aceptación visual en navegador.
 - [ ] Validación visual desktop y móvil: portada, menú, catálogo, ficha, carrito y WhatsApp.
 - [ ] Validación visual del panel: login, navegación, catálogo, inventario, colecciones, promociones, reportes y configuración.
 
