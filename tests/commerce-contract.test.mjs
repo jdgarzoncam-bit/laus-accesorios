@@ -12,12 +12,15 @@ const migration = read("db/migrations/0012_commerce_integrity_and_purchase_order
 const purchaseEditMigration = read("db/migrations/0013_edit_draft_purchase_orders.sql");
 const stockPageMigration = read("db/migrations/0014_paginated_public_stock.sql");
 const inventoryMigration = read("db/migrations/0015_atomic_inventory_and_variants.sql");
+const leadStateMigration = read("db/migrations/0016_public_lead_status_server_owned.sql");
 const signer = read("backend/functions/image-signer/index.mjs");
 const motion = read("assets/motion.js");
 
 test("public requests cannot set private order, payment or assignment fields", () => {
   assert.match(migration, /REVOKE INSERT ON public\.whatsapp_leads FROM PUBLIC, anonymous/i);
   assert.match(migration, /GRANT INSERT \(session_key, items, total_cop, status, whatsapp_url, coupon_id, coupon_code, discount_cop\)/i);
+  assert.match(leadStateMigration, /REVOKE INSERT \\(status\\) ON public\\.whatsapp_leads FROM anonymous/i);
+  assert.doesNotMatch(storefront, /status:"pending"/);
   assert.doesNotMatch(migration, /GRANT INSERT ON public\.whatsapp_leads TO anonymous/i);
   assert.match(migration, /REVOKE INSERT ON public\.abandoned_carts FROM PUBLIC, anonymous/i);
   assert.match(migration, /GRANT INSERT \(session_key, items, total_cop, customer_name, customer_email, customer_phone, contact_consent\)/i);
