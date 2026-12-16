@@ -24,6 +24,9 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Limitar GSAP a las estadísticas del panel; retirar animaciones GSAP generales de hero, tarjetas y productos.
 - [x] Eliminar la carga duplicada del generador QR y actualizar versiones de recursos para evitar caché antigua.
 - [x] Ampliar validaciones estáticas para proteger vista de ventas, scripts únicos, responsive y alcance de animaciones.
+- [x] Corregir el parser numérico del contador GSAP (antes descartaba los dígitos); mantener el movimiento exclusivamente en `.shell .metric`.
+- [x] Añadir contratos de exportación de imagen Instagram y PDF, además de prueba E2E de CORS/canvas para imágenes de producto.
+- [x] Evitar colisiones de artefactos `github-pages` en reintentos mediante nombres únicos por ejecución e intento.
 
 - [x] Confirmar que `main` contiene tienda, panel, CSS, JavaScript y hero Dreamy.
 - [x] Corregir README y documentación de arquitectura desactualizados.
