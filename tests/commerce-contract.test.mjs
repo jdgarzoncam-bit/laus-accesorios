@@ -201,6 +201,7 @@ test("Instagram product image export is wired and uses the official brand assets
   assert.match(admin, /c\.width=1080;c\.height=1350/);
   assert.match(admin, /laus-instagram\.png/);
   assert.match(admin, /laus-logo\.svg/);
+  assert.match(admin, /site\.replace\(\/\^https\?:\\\/\\\/\//);
 });
 
 test("PDF catalog export groups published products and paginates the catalog", () => {
