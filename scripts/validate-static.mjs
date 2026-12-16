@@ -44,6 +44,8 @@ const motion = fs.readFileSync(path.join(root, "assets/motion.js"), "utf8");
 if (admin.split("qrcodejs").length - 1 !== 1) failures.push("admin.html -> el generador QR debe cargarse una sola vez");
 if (!admin.includes('id="sales"') || !admin.includes('data-view="sales"')) failures.push("admin.html -> falta la vista de ventas");
 if (adminJs.includes('$("#sales")?.remove()')) failures.push("assets/admin.js -> no debe eliminar la vista de ventas que renderCommerceModules necesita");
+if (!adminJs.includes('db.rpc("create_purchase_order"')) failures.push("assets/admin.js -> la creación de órdenes debe usar la operación transaccional");
+if (adminJs.includes('db.from("purchase_orders").insert') || adminJs.includes('db.from("purchase_order_items").insert')) failures.push("assets/admin.js -> no debe crear órdenes y detalles en operaciones separadas");
 if (!adminCss.includes("overflow-x:auto") || !adminCss.includes("env(safe-area-inset-bottom)")) failures.push("assets/admin.css -> falta adaptación de navegación móvil");
 const storefrontCss = fs.readFileSync(path.join(root, "assets/storefront.css"), "utf8");
 if (!storefrontCss.includes("@media(min-width:641px) and (max-width:1000px)") || !storefrontCss.includes("overflow-x:clip")) failures.push("assets/storefront.css -> falta adaptación tablet y control de desbordamiento horizontal");
@@ -55,7 +57,7 @@ for (const match of admin.matchAll(/data-view=["']([^"']+)["']/gi)) {
 for (const id of ["sales", "customers", "suppliers", "purchases", "coupons", "orders", "catalog", "inventory", "promotions", "collections", "reports", "settings"]) {
   if (!admin.includes('id="' + id + '"')) failures.push("admin.html -> falta módulo: " + id);
 }
-for (const file of ["db/migrations/0006_commerce_operations.sql", "db/migrations/0007_coupon_tracking.sql", "db/migrations/0008_atomic_sales_and_receiving.sql", "db/migrations/0009_product_supplier_relation.sql", "db/migrations/0010_sale_cost_snapshots.sql", "db/migrations/0011_consent_gated_analytics.sql"]) {
+for (const file of ["db/migrations/0006_commerce_operations.sql", "db/migrations/0007_coupon_tracking.sql", "db/migrations/0008_atomic_sales_and_receiving.sql", "db/migrations/0009_product_supplier_relation.sql", "db/migrations/0010_sale_cost_snapshots.sql", "db/migrations/0011_consent_gated_analytics.sql", "db/migrations/0012_commerce_integrity_and_purchase_orders.sql"]) {
   if (!fs.existsSync(path.join(root, file))) failures.push("Falta migración documentada: " + file);
 }
 for (const file of ["assets/storefront.js", "assets/admin.js", "assets/motion.js", "assets/config.js", "backend/functions/image-signer/index.mjs"]) {
