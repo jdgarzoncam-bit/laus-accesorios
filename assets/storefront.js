@@ -49,7 +49,7 @@ async function loadCatalog(){
    fetchAllRows(()=>db.from("collections").select("id,name,description,collection_type").eq("is_active",true).order("sort_order")),
    fetchAllRows(()=>db.from("collection_products").select("collection_id,product_id"))
   ]);
-  const val=i=>optional[i].status==="fulfilled"&&!optional[i].value.error?optional[i].value.data:null;
+  const val=i=>{if(optional[i].status!=="fulfilled")return null;const value=optional[i].value;if(Array.isArray(value))return value;if(value?.error)return null;return value?.data??value};
   optional.forEach((r,i)=>{if(r.status==="rejected"||(r.status==="fulfilled"&&r.value.error))console.warn("LAU’S: dato complementario no disponible ("+["fotografías","variantes","categorías","existencias","promociones","configuración","reseñas","entregas","colecciones","productos de colecciones"][i]+").",r.status==="rejected"?r.reason:r.value.error)});
   const images=val(0)||[],variants=val(1)||[],categoryRows=val(2)||[];
   const byImages=new Map(),byVariants=new Map();
