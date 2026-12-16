@@ -34,7 +34,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Crear workflow de despliegue estático limpio para `index.html`, `admin.html` y `assets/`.
 - [x] Confirmar que la publicación funciona.
 - [x] El propietario confirmó que aparece la portada y abre el panel administrativo.
-- [x] Publicación completa de los cambios de interfaz y módulos desde `main` en el commit `5bda3ad`; workflow Deploy LAUS to GitHub Pages terminó en success.
+- [x] GitHub Pages publica automáticamente desde `main`; el último despliegue verificado corresponde al commit `3baf24010b232556a81371f83a7a00d16a756cb4`.
 - [x] Comprobar desbordamiento responsive en Playwright a 1440, 768 y 390 px en la tienda y 390 px en la puerta del panel.
 - [ ] Aceptación visual manual de todas las rutas en escritorio, tablet, iOS y Android.
 - [ ] Auditoría de consola, red, fuentes, carga de todos los recursos y caché en navegador real; la E2E actual detecta errores JavaScript no controlados y valida la imagen principal.
@@ -81,7 +81,14 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Campos de estado de pago, transportadora, guía, dirección y notas internas.
 - [x] Conversión explícita de solicitud confirmada a venta; no se crea una venta por un clic a WhatsApp.
 - [x] Función transaccional de registro de venta que valida inventario, descuenta existencias y registra movimientos.
-- [x] Función transaccional de recepción de orden de compra que suma inventario y registra movimientos.\n- [x] Creación/edición atómica de órdenes de compra; edición restringida a borradores y recepción bloqueada hasta estado enviado.\n- [x] Gestión de variantes sin borrado destructivo: variantes retiradas se desactivan y conservan referencias históricas; el panel permite crear, editar y desactivar variantes.\n- [x] Ajustes manuales de inventario desde el panel con tipo de movimiento, selección de variante, bloqueo de stock negativo y bitácora visible.\n- [x] Ajustes de inventario atómicos, auditados y con bloqueo de stock negativo.\n- [x] Snapshot de variante en compras/ventas y trazabilidad en movimientos de inventario.\n- [x] Contacto manual de carritos abandonados condicionado a consentimiento expreso.\n- [x] Paginación para superar el límite de 100 filas de Neon Data API en catálogo, existencias y módulos administrativos.
+- [x] Función transaccional de recepción de orden de compra que suma inventario y registra movimientos.
+- [x] Creación/edición atómica de órdenes de compra; edición restringida a borradores y recepción bloqueada hasta estado enviado.
+- [x] Gestión de variantes sin borrado destructivo: variantes retiradas se desactivan y conservan referencias históricas; el panel permite crear, editar y desactivar variantes.
+- [x] Ajustes manuales de inventario desde el panel con tipo de movimiento, selección de variante, bloqueo de stock negativo y bitácora visible.
+- [x] Ajustes de inventario atómicos, auditados y con bloqueo de stock negativo.
+- [x] Snapshot de variante en compras/ventas y trazabilidad en movimientos de inventario.
+- [x] Contacto manual de carritos abandonados condicionado a consentimiento expreso.
+- [x] Paginación para superar el límite de 100 filas de Neon Data API en catálogo, existencias y módulos administrativos.
 - [x] Captura de costo unitario desde la última compra recibida para nuevas ventas.
 - [x] Resumen de ingresos y margen estimado; el margen queda pendiente si faltan costos históricos.
 - [x] Cupón asociado a solicitud/venta y consumo del cupón al registrar la venta.
@@ -91,9 +98,11 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 ### Pendiente para completar
 - [ ] Probar desde navegador el flujo completo solicitud → confirmación → venta → descuento de inventario.
 - [ ] Probar desde el panel la recepción de compra → inventario y movimiento; la función SQL ya pasó prueba transaccional automatizada en QA.
-- [x] Edición de productos, clientes y proveedores; edición de variantes, cupones y órdenes de compra mientras permanezcan en borrador. Las órdenes enviadas/recibidas quedan protegidas.\n- [x] Historial de ventas por cliente con productos, variantes, estado y pago cuando la venta tiene cliente asociado.
+- [x] Edición de productos, clientes y proveedores; edición de variantes, cupones y órdenes de compra mientras permanezcan en borrador. Las órdenes enviadas/recibidas quedan protegidas.
+- [x] Historial de ventas por cliente con productos, variantes, estado y pago cuando la venta tiene cliente asociado.
 - [x] Creación y edición atómica de órdenes de compra con hasta 50 líneas y variantes por producto.
-- [x] Registrar la variante, referencia, precio y costo en las líneas de venta; historial de ventas por producto y variante.\n- [ ] Completar una vista cronológica del cliente con pedidos, pagos, envíos y devoluciones.
+- [x] Registrar la variante, referencia, precio y costo en las líneas de venta; historial de ventas por producto y variante.
+- [ ] Completar una vista cronológica del cliente con pedidos, pagos, envíos y devoluciones.
 - [x] Informes con rango de fechas, ventas por día, producto, categoría, costos conocidos, margen y conversión; exportación CSV.
 - [x] Acciones manuales de contacto de carrito por WhatsApp/email, visibles únicamente cuando existe consentimiento expreso.
 - [ ] Implementar pagos en línea mediante un backend seguro y webhooks verificados; no hay credenciales de vendedor ni secreto de webhook.
@@ -116,7 +125,8 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Inserción anónima limitada para carritos; lectura reservada a administradores.
 - [x] Funciones críticas SECURITY DEFINER con validación de administrador y ejecución restringida a authenticated.
 - [x] GitHub Actions valida sintaxis JavaScript y archivos estáticos; ejecuciones recientes de Static QA han pasado.
-- [x] Añadir Playwright E2E post-despliegue para catálogo, búsqueda, ordenamiento, ficha, carrito persistente, eliminación, responsive y puerta de acceso administrativo.\n- [x] Confirmar E2E post-despliegue en Chromium: catálogo, búsqueda, ordenamiento, ficha, imagen/CORS/canvas, carrito persistente, eliminación, responsive y puerta administrativa.
+- [x] Añadir Playwright E2E post-despliegue para catálogo, búsqueda, ordenamiento, ficha, carrito persistente, eliminación, responsive y puerta de acceso administrativo.
+- [x] Confirmar E2E post-despliegue en Chromium: catálogo, búsqueda, ordenamiento, ficha, imagen/CORS/canvas, carrito persistente, eliminación, responsive y puerta administrativa.
 - [x] Verificar por catálogo de PostgreSQL que las 25 tablas públicas tienen RLS habilitado.
 - [x] Verificar privilegios anónimos y ejecución restringida de funciones comerciales: el rol anónimo no puede administrar productos, perfiles ni ejecutar funciones críticas.
 - [ ] Ejecutar pruebas de solicitudes HTTP con sesiones anónimas y administrativas reales para cada política.
@@ -159,7 +169,13 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - `0008_atomic_sales_and_receiving.sql`: funciones transaccionales para ventas y recepción de compras.
 - `0009_product_supplier_relation.sql`: relación producto-proveedor.
 - `0010_sale_cost_snapshots.sql`: snapshot de costo unitario en detalle de ventas.
-- `0011_consent_gated_analytics.sql`: configuración de GA4/Meta Pixel sujeta a consentimiento.\n- `0012_commerce_integrity_and_purchase_orders.sql`: límites de inserción anónima, compras atómicas, inventario por variante y registro de ventas recalculado en servidor.\n- `0013_edit_draft_purchase_orders.sql`: edición atómica de órdenes de compra en borrador.\n- `0014_paginated_public_stock.sql`: lectura paginada de existencias públicas.\n- `0015_atomic_inventory_and_variants.sql`: ajustes de inventario auditados y sincronización no destructiva de variantes.\n- `0016_public_lead_status_server_owned.sql`: estado inicial de solicitud asignado por PostgreSQL, no por el navegador.\n- `0017_sale_requires_published_products.sql`: solo se convierten en ventas los productos que siguen publicados al confirmar la solicitud.
+- `0011_consent_gated_analytics.sql`: configuración de GA4/Meta Pixel sujeta a consentimiento.
+- `0012_commerce_integrity_and_purchase_orders.sql`: límites de inserción anónima, compras atómicas, inventario por variante y registro de ventas recalculado en servidor.
+- `0013_edit_draft_purchase_orders.sql`: edición atómica de órdenes de compra en borrador.
+- `0014_paginated_public_stock.sql`: lectura paginada de existencias públicas.
+- `0015_atomic_inventory_and_variants.sql`: ajustes de inventario auditados y sincronización no destructiva de variantes.
+- `0016_public_lead_status_server_owned.sql`: estado inicial de solicitud asignado por PostgreSQL, no por el navegador.
+- `0017_sale_requires_published_products.sql`: solo se convierten en ventas los productos que siguen publicados al confirmar la solicitud.
 
 Las tablas nuevas se crearon vacías; no se cargaron datos de ejemplo. Los registros anteriores se conservaron.
 
@@ -173,6 +189,6 @@ Las tablas nuevas se crearon vacías; no se cargaron datos de ejemplo. Los regis
 - [x] Probar rechazo de edición en órdenes enviadas.
 - [x] Probar ajustes de stock con historial y rechazo de stock negativo.
 - [x] Añadir suite de contratos Node.js y pruebas Playwright post-despliegue.
-- [x] Inspeccionar Static QA: 23 pruebas de contrato aprobadas (23/23) en el último commit validado anterior al ajuste documental.
-- [x] Inspeccionar GitHub Pages y Playwright post-deploy: workflow completado en success.
-- [ ] Revalidar el workflow final tras las últimas actualizaciones de documentación y confirmar el SHA definitivo.
+- [x] Inspeccionar Static QA: 23 pruebas de contrato aprobadas (23/23) en el commit `3baf24010b232556a81371f83a7a00d16a756cb4`.
+- [x] Inspeccionar GitHub Pages y Playwright post-deploy: workflow `49853282197` completado en success sobre el commit `3baf24010b232556a81371f83a7a00d16a756cb4`.
+- [x] Revalidar el workflow final tras las últimas actualizaciones de documentación y confirmar el SHA definitivo.
