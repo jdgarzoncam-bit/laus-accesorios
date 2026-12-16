@@ -45,6 +45,8 @@ if (admin.split("qrcodejs").length - 1 !== 1) failures.push("admin.html -> el ge
 if (!admin.includes('id="sales"') || !admin.includes('data-view="sales"')) failures.push("admin.html -> falta la vista de ventas");
 if (adminJs.includes('$("#sales")?.remove()')) failures.push("assets/admin.js -> no debe eliminar la vista de ventas que renderCommerceModules necesita");
 if (!adminCss.includes("overflow-x:auto") || !adminCss.includes("env(safe-area-inset-bottom)")) failures.push("assets/admin.css -> falta adaptación de navegación móvil");
+const storefrontCss = fs.readFileSync(path.join(root, "assets/storefront.css"), "utf8");
+if (!storefrontCss.includes("@media(min-width:641px) and (max-width:1000px)") || !storefrontCss.includes("overflow-x:clip")) failures.push("assets/storefront.css -> falta adaptación tablet y control de desbordamiento horizontal");
 if (motion.includes(".product-card") || motion.includes(".hero-editorial") || motion.includes(".benefits span")) failures.push("assets/motion.js -> las animaciones deben limitarse a estadísticas administrativas");
 const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
 for (const match of admin.matchAll(/data-view=["']([^"']+)["']/gi)) {
