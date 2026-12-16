@@ -34,6 +34,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Captura de carrito abandonado solo cuando la opción está habilitada; el contacto requiere consentimiento expreso.
 - [x] Enlaces directos a ficha de producto mediante parámetro `?producto=`.
 - [x] Metadatos SEO, Open Graph, Twitter Card y datos estructurados de tienda.
+- [x] Configuración de GA4 y Meta Pixel con banner de consentimiento; los scripts externos solo se cargan tras aceptación explícita.
 - [x] QR descargable para producto publicado y para la tienda.
 - [x] Mantener las solicitudes por WhatsApp como canal de cierre de compra de esta etapa.
 
@@ -72,7 +73,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [ ] Implementar pagos en línea mediante un backend seguro y webhooks verificados.
 - [ ] Implementar cotización, generación de guías y tracking de transportadora.
 - [ ] Validar promociones y cupones en el cálculo final y su aplicación en todos los canales.
-- [ ] Integrar GA4/Meta Pixel con consentimiento y medición de conversiones.
+- [ ] Configurar IDs reales de GA4 y Meta Pixel, validar eventos y publicar la política de privacidad.
 
 ### Dependencias externas
 - Pasarela recomendada para evaluar primero: Mercado Pago Checkout Pro mediante Orders API, con webhooks verificados. PayU queda como alternativa.
@@ -118,5 +119,6 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - `0008_atomic_sales_and_receiving.sql`: funciones transaccionales para ventas y recepción de compras.
 - `0009_product_supplier_relation.sql`: relación producto-proveedor.
 - `0010_sale_cost_snapshots.sql`: snapshot de costo unitario en detalle de ventas.
+- `0011_consent_gated_analytics.sql`: configuración de GA4/Meta Pixel sujeta a consentimiento.
 
 Las tablas nuevas se crearon vacías; no se cargaron datos de ejemplo. Los registros anteriores se conservaron.
