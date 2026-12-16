@@ -36,14 +36,11 @@ jobs:
       - name: Upload static storefront and admin
         uses: actions/upload-pages-artifact@v3
         with:
-          name: laus-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: laus-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Set up Node for browser validation
         uses: actions/setup-node@v4
