@@ -71,7 +71,7 @@ for (const id of ["sales", "customers", "suppliers", "purchases", "coupons", "or
 for (const file of ["db/migrations/0006_commerce_operations.sql", "db/migrations/0007_coupon_tracking.sql", "db/migrations/0008_atomic_sales_and_receiving.sql", "db/migrations/0009_product_supplier_relation.sql", "db/migrations/0010_sale_cost_snapshots.sql", "db/migrations/0011_consent_gated_analytics.sql", "db/migrations/0012_commerce_integrity_and_purchase_orders.sql", "db/migrations/0013_edit_draft_purchase_orders.sql", "db/migrations/0014_paginated_public_stock.sql", "db/migrations/0015_atomic_inventory_and_variants.sql", "db/migrations/0016_public_lead_status_server_owned.sql", "db/migrations/0017_sale_requires_published_products.sql"]) {
   if (!fs.existsSync(path.join(root, file))) failures.push("Falta migración documentada: " + file);
 }
-for (const file of ["assets/storefront.js", "assets/admin.js", "assets/motion.js", "assets/config.js", "backend/functions/image-signer/index.mjs", "tests/commerce-contract.test.mjs", "tests/e2e-public.mjs"]) {
+for (const file of ["assets/storefront.js", "assets/admin.js", "assets/motion.js", "assets/config.js", "backend/functions/image-signer/index.mjs", "tests/commerce-contract.test.mjs", "tests/image-signer.test.mjs", "tests/e2e-public.mjs"]) {
   if (!fs.existsSync(path.join(root, file))) failures.push("Falta archivo requerido: " + file);
 }
 
