@@ -21,6 +21,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Crear workflow de despliegue estático limpio para `index.html`, `admin.html` y `assets/`.
 - [x] Confirmar que la publicación funciona.
 - [x] El propietario confirmó que aparece la portada y abre el panel administrativo.
+- [x] Publicación completa de los cambios de interfaz y módulos desde `main` en el commit `5bda3ad`; workflow Deploy LAUS to GitHub Pages terminó en success.
 - [ ] Comprobar desktop y móvil en las rutas principales después de las últimas implementaciones.
 - [ ] Comprobar consola, red, fuentes, imágenes y caché del navegador.
 
