@@ -16,6 +16,7 @@ const leadStateMigration = read("db/migrations/0016_public_lead_status_server_ow
 const salePublicationMigration = read("db/migrations/0017_sale_requires_published_products.sql");
 const signer = read("backend/functions/image-signer/index.mjs");
 const motion = read("assets/motion.js");
+const adminCss = read("assets/admin.css");
 const fixedMotion = motion;
 
 test("public requests cannot set private order, payment or assignment fields", () => {
@@ -208,4 +209,10 @@ test("PDF catalog export groups published products and paginates the catalog", (
   assert.match(admin, /for\(let i=0;i<list\.length;i\+=6\)/);
   assert.match(admin, /@page\{size:A4 portrait/);
   assert.match(admin, /window\.print\(\)/);
+});
+
+test("admin navigation uses the agreed blush/rose visual identity", () => {
+  assert.match(adminCss, /\.rail\{background:linear-gradient\(160deg,#d9a5b1,#b97889\)/);
+  assert.match(adminCss, /\.nav\.active,.nav:hover\{background:#a9687d/);
+  assert.doesNotMatch(adminCss, /#7967bd|#6551a7|#4f3f8c/);
 });
