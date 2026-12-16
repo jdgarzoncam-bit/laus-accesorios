@@ -33,6 +33,21 @@ for (const file of htmlFiles) {
   if (duplicates.length) failures.push(file + " -> IDs duplicados: " + [...new Set(duplicates)].join(", "));
 }
 
+const storefront = fs.readFileSync(path.join(root, "index.html"), "utf8");
+for (const id of ["sort-products", "coupon-code", "apply-coupon", "cart-recovery-form", "checkout"]) {
+  if (!storefront.includes('id="' + id + '"')) failures.push("index.html -> falta control requerido: " + id);
+}
+const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
+const adminIds = new Set([...admin.matchAll(/\\bid=["']([^"']+)["']/gi)].map(m => m[1]));
+for (const match of admin.matchAll(/data-view=["']([^"']+)["']/gi)) {
+  if (!adminIds.has(match[1])) failures.push("admin.html -> navegación sin vista: " + match[1]);
+}
+for (const id of ["sales", "customers", "suppliers", "purchases", "coupons", "orders", "catalog", "inventory", "promotions", "collections", "reports", "settings"]) {
+  if (!adminIds.has(id)) failures.push("admin.html -> falta módulo: " + id);
+}
+for (const file of ["db/migrations/0006_commerce_operations.sql", "db/migrations/0007_coupon_tracking.sql", "db/migrations/0008_atomic_sales_and_receiving.sql", "db/migrations/0009_product_supplier_relation.sql", "db/migrations/0010_sale_cost_snapshots.sql"]) {
+  if (!fs.existsSync(path.join(root, file))) failures.push("Falta migración documentada: " + file);
+}
 for (const file of ["assets/storefront.js", "assets/admin.js", "assets/motion.js", "assets/config.js", "backend/functions/image-signer/index.mjs"]) {
   if (!fs.existsSync(path.join(root, file))) failures.push("Falta archivo requerido: " + file);
 }
