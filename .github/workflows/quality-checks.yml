@@ -19,6 +19,7 @@ jobs:
           node --check assets/motion.js
           node --check assets/config.js
           node --check scripts/validate-static.mjs
+          node --check tests/e2e-public.mjs
           node --check backend/functions/image-signer/index.mjs
           node scripts/validate-static.mjs
           node --test tests/*.test.mjs
