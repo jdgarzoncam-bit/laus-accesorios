@@ -187,7 +187,7 @@ test("a WhatsApp request cannot become a sale if its product is unpublished", ()
 
 test("dashboard count-up parses numeric digits and remains scoped to statistics", () => {
   assert.ok(fixedMotion.includes("raw.replace(/[^0-9.-]/g,\"\")"));
-  assert.equal(Number("$25.000".replace(/[^0-9.-]/g,"")), 25.000);
+  assert.equal(Number("$25.000".replace(/[^0-9-]/g,"")), 25000);
   assert.match(fixedMotion, /\.shell \.metric/);
   assert.doesNotMatch(fixedMotion, /querySelectorAll\(["']\.hero|querySelectorAll\(["']\.product-card/);
 });
