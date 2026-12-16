@@ -45,3 +45,22 @@ Tipos permitidos: JPEG, PNG, WebP y AVIF. Tamaño máximo: 8 MiB. No exponer cla
 ## Entorno
 
 QA: proyecto `dawn-cherry-24723488`, rama `br-broad-block-bc99rqv7`, región `aws-us-east-1`. CORS Data API está limitado a localhost:5173 y localhost:8000 hasta conocer el dominio final de publicación.
+
+
+## Funciones transaccionales y paginación (migraciones 0012–0015)
+
+- `create_purchase_order(p_supplier_id, p_notes, p_expected_at, p_items)`: crea cabecera y líneas de compra en una sola transacción; máximo 50 líneas; valida proveedor, producto, variante, cantidad y costo.
+- `update_purchase_order_draft(p_purchase_order_id, p_supplier_id, p_notes, p_expected_at, p_items)`: reemplaza las líneas únicamente si la orden sigue en `draft`; no elimina órdenes ni variantes históricas.
+- `receive_purchase_order(p_purchase_order_id)`: solo acepta órdenes `sent` o `partially_received`; actualiza inventario y movimientos en una transacción.
+- `adjust_inventory(p_product_id, p_variant_id, p_quantity_delta, p_movement_type, p_note)`: crea/actualiza existencias con bloqueo, evita cantidades negativas y registra el movimiento en la misma transacción.
+- `sync_product_variants(p_product_id, p_variants)`: crea/actualiza variantes y desactiva las omitidas; no las elimina ni borra sus relaciones históricas.
+- `register_sale_from_lead(p_lead_id)`: recalcula precios desde productos/promociones, valida cupones y existencias, registra snapshots de variante/costo y descuenta inventario de forma idempotente.
+- `get_public_product_stock_page(p_offset, p_limit)`: devuelve existencias de productos publicados en páginas de máximo 100 filas.
+
+## Permisos de inserción pública
+
+El rol `anonymous` no tiene INSERT de tabla completa en `whatsapp_leads`, `abandoned_carts` ni `catalog_events`. Solo puede insertar las columnas necesarias para solicitudes públicas, carritos y eventos. No puede establecer estado de pedido, estado de pago, asignación administrativa, fechas de recuperación ni campos de gestión interna.
+
+## Paginación
+
+Las consultas administrativas y de tienda usan rangos de 100 filas, respetando el límite configurado de Neon Data API. El inventario público utiliza la función paginada `get_public_product_stock_page`; no depende de una respuesta truncada a 100 registros.
