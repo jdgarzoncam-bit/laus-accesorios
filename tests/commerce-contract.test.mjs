@@ -146,6 +146,7 @@ test("storefront and admin paginate all datasets beyond Neon Data API's 100-row 
   assert.match(admin, /queryFactory\(\)\.range\(page\*pageSize/);
   assert.match(storefront, /async function fetchAllRows/);
   assert.match(storefront, /get_public_product_stock_page/);
+  assert.match(storefront, /Array\.isArray\(value\)\)return value/);
   assert.match(stockPageMigration, /LIMIT LEAST\(GREATEST\(COALESCE\(p_limit,100\),1\),100\)/);
   assert.match(stockPageMigration, /OFFSET GREATEST\(COALESCE\(p_offset,0\),0\)/);
 });
