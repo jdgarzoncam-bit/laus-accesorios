@@ -17,7 +17,7 @@ Tienda digital de joyería, accesorios y moda. Este repositorio contiene el proy
 - La publicación desde `main` es una **previsualización pública de desarrollo**, no el lanzamiento oficial de LAUS. El repositorio también es actualmente público.
 - El frontend apunta actualmente a **Neon QA**. No cambiar a Neon producción ni promover datos sin autorización expresa.
 - No borrar ni reemplazar productos, imágenes, usuarios, registros o configuración existentes durante QA.
-- La validación CI estática no equivale a pruebas E2E en navegador.
+- La suite CI ejecuta validaciones estáticas, 18 pruebas de contrato y Playwright E2E de la tienda pública y la puerta de acceso administrativa. El acceso real con credenciales de administrador requiere una sesión autorizada y no se automatiza con credenciales personales.
 
 ## Arquitectura vigente
 
@@ -30,17 +30,17 @@ Tienda digital de joyería, accesorios y moda. Este repositorio contiene el proy
 | Identidad | Neon Auth |
 | Fotografías | Neon Object Storage; bucket `laus-product-images` |
 | Firma de carga | Neon Function `lausimgupload`, limitada a firmar cargas de imágenes |
-| Operaciones comerciales | Funciones PostgreSQL transaccionales para registrar ventas y recibir compras |
+| Operaciones comerciales | Funciones PostgreSQL transaccionales para ventas, compras, variantes, ajustes de inventario y paginación pública |
 | Analítica externa | GA4 y Meta Pixel configurables, sujetos a consentimiento explícito |
 | Movimiento | `assets/motion.js` + GSAP |
-| Automatización | GitHub Actions para validaciones estáticas |
+| Automatización | GitHub Actions para validaciones estáticas, contratos Node.js y pruebas Playwright post-despliegue |
 
 El frontend actual es **HTML, CSS y JavaScript nativo**, sin React, TypeScript, Vite, npm ni paso de compilación. No se debe documentar ni tratar como una aplicación React/Vite.
 
 ## Funciones existentes
 
 ### Tienda
-- Portada editorial Dreamy/Coquette con cielo, nubes, joyería ilustrada y animaciones.
+- Portada editorial Dreamy/Coquette con cielo, nubes, joyería ilustrada y movimiento decorativo CSS.\n- Animaciones GSAP limitadas a las estadísticas del panel administrativo.
 - Navegación por categorías, catálogo, búsqueda y detalle de producto.
 - Disponibilidad inmediata independiente del catálogo general.
 - Colecciones, promociones e imágenes de producto.
@@ -53,10 +53,10 @@ El frontend actual es **HTML, CSS y JavaScript nativo**, sin React, TypeScript, 
 - Pedidos/solicitudes recibidas por WhatsApp (no equivalen a ventas pagadas).
 - Reseñas.
 - Analítica.
-- Inventario y movimientos.
+- Inventario por producto y variante, ajustes atómicos, movimientos auditables y recepción de compras.\n- Gestión de variantes sin eliminación destructiva.
 - Promociones.
 - Colecciones y catálogos.
-- Informes y generación de catálogo PDF.
+- Informes por periodo, producto, categoría, costos conocidos, margen y conversión; exportación CSV y catálogo PDF.\n- Edición de clientes con historial de ventas asociado.\n- Edición de cupones y de órdenes de compra en borrador.\n- Contacto manual de carritos abandonados únicamente con consentimiento expreso.
 - Configuración de tienda.
 
 ## Entorno de datos de validación
@@ -74,11 +74,11 @@ La configuración actual de `assets/config.js` apunta al proyecto Neon `dawn-che
 Desde la carpeta raíz del repositorio:
 
 ```powershell
-py -m http.server 5173
+py -m http.server 8000
 ```
 
-- Tienda: http://localhost:5173/
-- Panel: http://localhost:5173/admin.html
+- Tienda: http://localhost:8000/
+- Panel: http://localhost:8000/admin.html
 
 ## Documentación de continuidad
 
