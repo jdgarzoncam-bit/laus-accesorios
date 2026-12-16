@@ -31,9 +31,13 @@ El cliente oficial `@neon/neon-js` envía el JWT de Neon Auth a Data API. Postgr
 
 ## Carga segura de imágenes
 
-El navegador envía al firmador un JWT de Neon Auth, UUID del producto, MIME type y tamaño. El firmador consulta `admin_profiles` y verifica que el producto exista. Si está autorizado, devuelve una URL PUT firmada con expiración de cinco minutos. El navegador sube directamente el archivo a Neon Object Storage y guarda `bucket_name` y `object_key` en `product_images`.
+El navegador envía al firmador una petición multipart con JWT de Neon Auth, UUID del producto y archivo. El firmador consulta `admin_profiles`, verifica que el producto exista, valida el MIME type y el tamaño, y transmite los bytes a Neon Object Storage desde el backend. Devuelve `bucket_name` y `object_key`; el navegador registra esos datos en `product_images`. El flujo actual no expone la URL firmada ni las credenciales S3 al navegador.
 
 Tipos permitidos: JPEG, PNG, WebP y AVIF. Tamaño máximo: 8 MiB. No exponer claves S3 ni credenciales de Neon en el frontend.
+
+CORS del firmador: se limita a `https://jdgarzoncam-bit.github.io` y a los orígenes locales de desarrollo `localhost` / `127.0.0.1` en los puertos 5173 y 8000. La lista puede sustituirse mediante la variable `LAUS_ALLOWED_ORIGINS` en el despliegue de la función. Las peticiones de navegador desde otros orígenes se rechazan; los clientes servidor-a-servidor sin cabecera Origin siguen sujetos a autenticación Bearer.
+
+La lista CORS de Neon Data API es independiente de la del firmador. En QA, la configuración observada incluye `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:8000`, `http://127.0.0.1:8000` y `https://jdgarzoncam-bit.github.io`. La documentación no debe describirla como limitada a localhost.
 
 ## No incluido
 
