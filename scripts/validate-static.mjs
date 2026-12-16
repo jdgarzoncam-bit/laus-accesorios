@@ -52,6 +52,9 @@ if (e2e.includes("whatsapp_leads") || e2e.includes("#checkout")) failures.push("
 if (adminJs.includes('db.from("purchase_orders").insert') || adminJs.includes('db.from("purchase_order_items").insert')) failures.push("assets/admin.js -> no debe crear órdenes y detalles en operaciones separadas");
 if (!adminJs.includes('db.rpc(recordId?"update_purchase_order_draft":"create_purchase_order"')) failures.push("assets/admin.js -> los borradores deben editarse con RPC transaccional");
 if (!adminJs.includes("function renderReports") || !admin.includes('id="report-products"') || !admin.includes('id="report-categories"')) failures.push("LAU'S STUDIO -> faltan informes comerciales por producto y categoría");
+if (!adminJs.includes("async function fetchAllRows") || !adminJs.includes("queryFactory().range")) failures.push("assets/admin.js -> falta paginación para superar el límite de 100 filas");
+const storefrontJs = fs.readFileSync(path.join(root, "assets/storefront.js"), "utf8");
+if (!storefrontJs.includes("get_public_product_stock_page") || !storefrontJs.includes("queryFactory().range")) failures.push("assets/storefront.js -> falta paginación de catálogo y existencias");
 if (!adminJs.includes("data-coupon-edit")) failures.push("assets/admin.js -> falta la edición de cupones");
 
 if (!adminCss.includes("overflow-x:auto") || !adminCss.includes("env(safe-area-inset-bottom)")) failures.push("assets/admin.css -> falta adaptación de navegación móvil");
@@ -65,7 +68,7 @@ for (const match of admin.matchAll(/data-view=["']([^"']+)["']/gi)) {
 for (const id of ["sales", "customers", "suppliers", "purchases", "coupons", "orders", "catalog", "inventory", "promotions", "collections", "reports", "settings"]) {
   if (!admin.includes('id="' + id + '"')) failures.push("admin.html -> falta módulo: " + id);
 }
-for (const file of ["db/migrations/0006_commerce_operations.sql", "db/migrations/0007_coupon_tracking.sql", "db/migrations/0008_atomic_sales_and_receiving.sql", "db/migrations/0009_product_supplier_relation.sql", "db/migrations/0010_sale_cost_snapshots.sql", "db/migrations/0011_consent_gated_analytics.sql", "db/migrations/0012_commerce_integrity_and_purchase_orders.sql", "db/migrations/0013_edit_draft_purchase_orders.sql"]) {
+for (const file of ["db/migrations/0006_commerce_operations.sql", "db/migrations/0007_coupon_tracking.sql", "db/migrations/0008_atomic_sales_and_receiving.sql", "db/migrations/0009_product_supplier_relation.sql", "db/migrations/0010_sale_cost_snapshots.sql", "db/migrations/0011_consent_gated_analytics.sql", "db/migrations/0012_commerce_integrity_and_purchase_orders.sql", "db/migrations/0013_edit_draft_purchase_orders.sql", "db/migrations/0014_paginated_public_stock.sql"]) {
   if (!fs.existsSync(path.join(root, file))) failures.push("Falta migración documentada: " + file);
 }
 for (const file of ["assets/storefront.js", "assets/admin.js", "assets/motion.js", "assets/config.js", "backend/functions/image-signer/index.mjs", "tests/commerce-contract.test.mjs", "tests/e2e-public.mjs"]) {
