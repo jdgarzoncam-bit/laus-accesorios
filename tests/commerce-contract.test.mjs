@@ -11,6 +11,7 @@ const storeHtml = read("index.html");
 const migration = read("db/migrations/0012_commerce_integrity_and_purchase_orders.sql");
 const purchaseEditMigration = read("db/migrations/0013_edit_draft_purchase_orders.sql");
 const stockPageMigration = read("db/migrations/0014_paginated_public_stock.sql");
+const inventoryMigration = read("db/migrations/0015_atomic_inventory_and_variants.sql");
 const signer = read("backend/functions/image-signer/index.mjs");
 const motion = read("assets/motion.js");
 
@@ -144,4 +145,24 @@ test("storefront and admin paginate all datasets beyond Neon Data API's 100-row 
   assert.match(storefront, /get_public_product_stock_page/);
   assert.match(stockPageMigration, /LIMIT LEAST\(GREATEST\(COALESCE\(p_limit,100\),1\),100\)/);
   assert.match(stockPageMigration, /OFFSET GREATEST\(COALESCE\(p_offset,0\),0\)/);
+});
+
+test("inventory adjustments are atomic, audited and cannot make stock negative", () => {
+  assert.match(inventoryMigration, /CREATE OR REPLACE FUNCTION public\.adjust_inventory/);
+  assert.match(inventoryMigration, /FOR UPDATE/);
+  assert.match(inventoryMigration, /IF v_next<0 THEN RAISE EXCEPTION/);
+  assert.match(inventoryMigration, /INSERT INTO public\.inventory_movements/);
+  assert.match(admin, /db\.rpc\("adjust_inventory"/);
+  assert.doesNotMatch(admin, /db\.from\("inventory"\)\.update\(\{quantity_on_hand/);
+  assert.match(admin, /function renderInventoryMovements/);
+});
+
+test("product variants are managed without deleting historical stock references", () => {
+  assert.match(inventoryMigration, /CREATE OR REPLACE FUNCTION public\.sync_product_variants/);
+  assert.match(inventoryMigration, /SET is_active=false/);
+  assert.match(inventoryMigration, /id=ANY\(v_seen\)/);
+  assert.match(admin, /db\.rpc\("sync_product_variants"/);
+  assert.match(admin, /data-edit-product/);
+  assert.match(adminHtml, /id="product-variant-list"/);
+  assert.match(adminHtml, /id="inventory-variant"/);
 });
