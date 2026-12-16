@@ -102,7 +102,7 @@ Este documento es la fuente de verdad del alcance acordado en el hilo de continu
 - [x] Historial de ventas por cliente con productos, variantes, estado y pago cuando la venta tiene cliente asociado.
 - [x] Creación y edición atómica de órdenes de compra con hasta 50 líneas y variantes por producto.
 - [x] Registrar la variante, referencia, precio y costo en las líneas de venta; historial de ventas por producto y variante.
-- [ ] Completar una vista cronológica del cliente con pedidos, pagos, envíos y devoluciones.
+- [x] Línea de tiempo por cliente con solicitudes WhatsApp, ventas, pagos, transportadora, guía, dirección, hitos de envío y estado de reembolso total.\n- [ ] Modelar devoluciones parciales, inspección de producto y reposición/merma de inventario; hoy el sistema solo representa reembolso total mediante el estado de venta.
 - [x] Informes con rango de fechas, ventas por día, producto, categoría, costos conocidos, margen y conversión; exportación CSV.
 - [x] Acciones manuales de contacto de carrito por WhatsApp/email, visibles únicamente cuando existe consentimiento expreso.
 - [ ] Implementar pagos en línea mediante un backend seguro y webhooks verificados; no hay credenciales de vendedor ni secreto de webhook.
