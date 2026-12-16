@@ -207,7 +207,9 @@ test("Instagram product image export is wired and uses the official brand assets
 test("PDF catalog export groups published products and paginates the catalog", () => {
   assert.match(admin, /async function createCatalogPDF\(\)/);
   assert.match(admin, /p\.status==="published"/);
-  assert.match(admin, /const appendPages=.*i\\+=6/);\n  assert.match(admin, /group\\.title/);\n  assert.match(admin, /group\\.label/);
+  assert.match(admin, /const appendPages=.*i\+=6/);
+  assert.match(admin, /group\.title/);
+  assert.match(admin, /group\.label/);
   assert.match(admin, /@page\{size:A4 portrait/);
   assert.match(admin, /window\.print\(\)/);
 });
@@ -215,5 +217,7 @@ test("PDF catalog export groups published products and paginates the catalog", (
 test("admin navigation uses the agreed blush/rose visual identity", () => {
   assert.match(adminCss, /\.rail\{background:linear-gradient\(160deg,#d9a5b1,#b97889\)/);
   assert.match(adminCss, /\.nav\.active,.nav:hover\{background:#a9687d/);
-  assert.match(adminCss, /\\.metric\\.blue\\{background:linear-gradient/);\n  assert.match(adminCss, /\\.metric\\.gold\\{background:linear-gradient/);\n  assert.match(adminCss, /\\.quick\\{background:#fff4f6;color:#a9687d/);
+  assert.match(adminCss, /\.metric\.blue\{background:linear-gradient/);
+  assert.match(adminCss, /\.metric\.gold\{background:linear-gradient/);
+  assert.match(adminCss, /\.quick\{background:#fff4f6;color:#a9687d/);
 });
