@@ -191,3 +191,21 @@ test("dashboard count-up parses numeric digits and remains scoped to statistics"
   assert.match(fixedMotion, /\.shell \.metric/);
   assert.doesNotMatch(fixedMotion, /querySelectorAll\(["']\.hero|querySelectorAll\(["']\.product-card/);
 });
+
+test("Instagram product image export is wired and uses the official brand assets", () => {
+  assert.match(admin, /data-social-image/);
+  assert.match(admin, /\[data-social-image\]/);
+  assert.match(admin, /function downloadProductSocial\(p\)/);
+  assert.match(admin, /image\.crossOrigin="anonymous"/);
+  assert.match(admin, /c\.width=1080;c\.height=1350/);
+  assert.match(admin, /laus-instagram\.png/);
+  assert.match(admin, /laus-logo\.svg/);
+});
+
+test("PDF catalog export groups published products and paginates the catalog", () => {
+  assert.match(admin, /async function createCatalogPDF\(\)/);
+  assert.match(admin, /p\.status==="published"/);
+  assert.match(admin, /for\(let i=0;i<list\.length;i\+=6\)/);
+  assert.match(admin, /@page\{size:A4 portrait/);
+  assert.match(admin, /window\.print\(\)/);
+});
