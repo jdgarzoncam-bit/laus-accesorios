@@ -17,7 +17,7 @@ Tienda digital de joyería, accesorios y moda. Este repositorio contiene el proy
 - La publicación desde `main` es una **previsualización pública de desarrollo**, no el lanzamiento oficial de LAUS. El repositorio también es actualmente público.
 - El frontend apunta actualmente a **Neon QA**. No cambiar a Neon producción ni promover datos sin autorización expresa.
 - No borrar ni reemplazar productos, imágenes, usuarios, registros o configuración existentes durante QA.
-- CI ejecuta validaciones estáticas, **18 pruebas de contrato Node.js** y Playwright E2E de la tienda pública y la puerta de acceso administrativa.
+- CI ejecuta validaciones estáticas, **19 pruebas de contrato Node.js** y Playwright E2E de la tienda pública y la puerta de acceso administrativa.
 - La prueba automatizada comprueba el formulario de acceso, pero no inicia sesión con credenciales personales ni crea usuarios administrativos de prueba.
 
 ## Arquitectura vigente
@@ -71,7 +71,7 @@ La configuración actual de `assets/config.js` apunta al proyecto Neon `dawn-che
 - El estado interno de una solicitud lo establece PostgreSQL, no el navegador.
 - Las operaciones administrativas validan identidad y perfil administrador.
 - `lausimgupload` solo emite URLs firmadas para carga de archivos; no es una API de negocio.
-- Las migraciones `0006` a `0016` amplían el esquema de QA sin eliminar registros anteriores.
+- Las migraciones `0006` a `0017` amplían el esquema de QA sin eliminar registros anteriores.
 - Las consultas de catálogo, inventario y administración se paginan para superar el límite de 100 filas de Neon Data API.
 - No reintroducir la función eliminada `lausapi` ni crear un segundo sistema de autenticación o acceso a datos.
 
