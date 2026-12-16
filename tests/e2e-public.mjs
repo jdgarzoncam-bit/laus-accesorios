@@ -28,6 +28,28 @@ try {
   const cards = page.locator("#product-grid .product-card");
   assert.ok(await cards.count() > 0, "El catálogo público debe mostrar productos reales de Neon QA.");
 
+  // Verify public product images load and remain canvas-readable for Instagram exports.
+  const imageCheck = await page.evaluate(async () => {
+    const image = [...document.querySelectorAll("#product-grid .product-card img")].find(img => img.complete && img.naturalWidth > 0);
+    if (!image) return { loaded: false, canvasReadable: false };
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.src = image.src;
+    try {
+      await new Promise((resolve, reject) => { probe.onload = resolve; probe.onerror = reject; });
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 2;
+      canvas.getContext("2d").drawImage(probe, 0, 0, 2, 2);
+      canvas.toDataURL("image/png");
+      return { loaded: true, canvasReadable: true, src: image.src };
+    } catch (error) {
+      return { loaded: true, canvasReadable: false, reason: String(error), src: image.src };
+    }
+  });
+  assert.ok(imageCheck.loaded, "Las fotografías públicas del catálogo deben cargar.");
+  assert.ok(imageCheck.canvasReadable, "Object Storage debe permitir CORS para generar piezas de Instagram desde canvas: " + JSON.stringify(imageCheck));
+
+
   // Search and sorting must update the visible catalog without page errors.
   await page.locator("#search").fill("__LAUS_E2E_NO_MATCH__");
   await page.locator("#empty").waitFor({ state: "visible", timeout: 5000 });
