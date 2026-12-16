@@ -97,3 +97,17 @@ header small,.heading small,.card>small{font-size:10px}
 
 .catalog-assignment{display:grid;grid-template-columns:minmax(130px,1fr) minmax(220px,2fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #f0e7ec}.catalog-assignment select{width:100%;min-width:0;padding:10px;border:1px solid #e8dce4;border-radius:10px;background:#fff}.catalog-assignment button{white-space:nowrap}
 @media(max-width:700px){.catalog-assignment{grid-template-columns:1fr}.catalog-assignment button{width:100%}}
+
+/* LAU'S Studio · commerce operations modules */
+.rail{max-height:calc(100vh - 8vh);overflow-y:auto;scrollbar-width:thin}
+.order-management{align-items:stretch;flex-direction:column;gap:14px}
+.order-summary{display:grid;gap:5px;min-width:0}
+.order-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;width:100%}
+.order-controls label,.settings-form label{min-width:0}
+.order-controls input,.order-controls select{width:100%;min-width:0;padding:10px 11px;border:1px solid #e8e1ec;border-radius:10px;background:#fff;color:#51465e;font:500 12px "DM Sans",sans-serif}
+.order-controls button{grid-column:1/-1;justify-self:start}
+.consent-field{display:flex!important;align-items:center;gap:9px}
+.consent-field input{width:auto!important}
+#customers-list,#suppliers-list,#purchases-list,#coupons-list,#abandoned-carts-list{display:grid;gap:10px}
+@media(max-width:900px){.order-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.rail{max-height:100vh}}
+@media(max-width:600px){.order-controls{grid-template-columns:1fr}.order-controls button{width:100%}.settings-form{grid-template-columns:1fr}}
