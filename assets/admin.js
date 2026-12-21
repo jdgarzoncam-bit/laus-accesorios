@@ -1,4 +1,3 @@
-import { requireAdminProfile } from "./admin-auth-guard.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],money=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(Number(n)||0),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let db,adminUser,products=[],categories=[],catalogs=[],catalogSchemaReady=false,suppliers=[],customers=[],purchaseOrders=[],coupons=[],abandonedCarts=[],sales=[];
 function toast(t){const x=$("#toast");if(x){x.textContent=t;x.classList.add("show");try{x.showPopover()}catch{}clearTimeout(window.__lausToastTimer);window.__lausToastTimer=setTimeout(()=>{x.classList.remove("show");try{x.hidePopover()}catch{}},4200)}}
@@ -149,7 +148,7 @@ document.querySelectorAll("[data-send-purchase]").forEach(b=>b.onclick=async()=>
 }
 async function authorizeAdmin(user){
  if(!user?.id)throw Error("login_required");
- const profile=await requireAdminProfile(db,user);
+ const profile=await window.LAUS_REQUIRE_ADMIN_PROFILE(db,user);
  adminUser=user;
  await loadData();
  document.body.classList.add("admin-authorized");
