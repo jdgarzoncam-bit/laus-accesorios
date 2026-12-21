@@ -120,6 +120,16 @@ try {
   await page.goto(adminUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.locator("#admin-login").waitFor({ state: "visible", timeout: 30000 });
   assert.ok(await page.locator("#admin-auth-gate").isVisible(), "El panel debe quedar detrás de la puerta de autenticación.");
+  const adminGateState = await page.locator(".shell").evaluate(node => ({
+    visibility: getComputedStyle(node).visibility,
+    inert: node.hasAttribute("inert"),
+    ariaHidden: node.getAttribute("aria-hidden"),
+    authorized: document.body.classList.contains("admin-authorized")
+  }));
+  assert.equal(adminGateState.visibility, "hidden", "El panel no debe mostrarse detrás de la pantalla de acceso.");
+  assert.equal(adminGateState.inert, true, "El panel debe permanecer inerte hasta validar la cuenta administrativa.");
+  assert.equal(adminGateState.ariaHidden, "true", "El panel debe permanecer oculto para tecnologías de asistencia.");
+  assert.equal(adminGateState.authorized, false, "No debe existir autorización administrativa sin sesión.");
 
   await page.setViewportSize({ width: 390, height: 844 });
   const adminDimensions = await page.evaluate(() => ({
