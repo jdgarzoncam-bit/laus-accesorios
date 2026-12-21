@@ -31,13 +31,35 @@ jobs:
           test -s assets/storefront.js
           test -s assets/admin.css
           test -s assets/admin.js
+      - name: Install Playwright for fix-branch browser QA
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/fix/')
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install chromium
+      - name: Serve fix branch for browser QA
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/fix/')
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/laus-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/laus-http.log
+          exit 1
+      - name: Run browser E2E against fix branch and Neon QA
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/fix/')
+        env:
+          LAUS_SITE_URL: http://127.0.0.1:8000/
+        run: node tests/e2e-public.mjs
       - name: Package static QA project
         if: github.event_name == 'push' && (startsWith(github.ref, 'refs/heads/feat/') || startsWith(github.ref, 'refs/heads/fix/'))
         run: |
           zip -r laus-accesorios-qa.zip . \
             -x '.git/*' '.github/*' '.env' '.env.local' '.env.*.local' '*.log'
       - name: Upload QA ZIP
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feat/')
+        if: github.event_name == 'push' && (startsWith(github.ref, 'refs/heads/feat/') || startsWith(github.ref, 'refs/heads/fix/'))
         uses: actions/upload-artifact@v4
         with:
           name: laus-accesorios-qa
