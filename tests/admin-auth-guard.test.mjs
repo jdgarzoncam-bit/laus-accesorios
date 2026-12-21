@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { requireAdminProfile } from "../assets/admin-auth-guard.js";
+import { requireAdminProfile } from "../assets/admin-auth-guard.mjs";
 
 function makeDb(result) {
   const calls = [];
