@@ -146,7 +146,57 @@ document.querySelectorAll("[data-coupon-toggle]").forEach(b=>b.onclick=async()=>
  document.querySelectorAll("[data-cart-recovered]").forEach(b=>b.onclick=async()=>{const r=await db.from("abandoned_carts").update({recovered_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",b.dataset.cartRecovered);if(r.error)return toast(r.error.message);await loadData()});document.querySelectorAll("[data-edit-purchase]").forEach(b=>b.onclick=()=>{const order=purchaseOrders.find(x=>x.id===b.dataset.editPurchase),form=$("#purchase-form");if(!order||!form||order.status!=="draft")return;form.elements.id.value=order.id;form.elements.supplier_id.value=order.supplier_id;form.elements.notes.value=order.notes||"";form.elements.expected_at.value=order.expected_at?new Date(order.expected_at).toISOString().slice(0,10):"";$("#purchase-lines").innerHTML="";(order.purchase_order_items||[]).forEach(item=>{const row=document.createElement("div");row.className="purchase-line";row.innerHTML='<label>Producto<select data-purchase-product required>'+productOptions+'</select></label><label>Variante<select data-purchase-variant disabled><option value="">Selecciona producto</option></select></label><label>Cantidad<input data-purchase-quantity type="number" min="1" step="1" value="'+item.quantity_ordered+'" required></label><label>Costo unitario COP<input data-purchase-cost type="number" min="0" step="1" value="'+item.unit_cost_cop+'" required></label><button type="button" data-remove-purchase-line>Quitar</button>';$("#purchase-lines").append(row);wirePurchaseLine(row);row.querySelector("[data-purchase-product]").value=item.product_id;row.querySelector("[data-purchase-product]").onchange();if(item.variant_id)row.querySelector("[data-purchase-variant]").value=item.variant_id});const submitButton=form.querySelector("button.primary");if(submitButton)submitButton.textContent="Actualizar borrador";$("#cancel-purchase-edit").hidden=false;form.scrollIntoView({behavior:"smooth",block:"center"})});$("#cancel-purchase-edit").onclick=()=>{const form=$("#purchase-form");form.reset();form.elements.id.value="";$("#purchase-lines").innerHTML='<div class="purchase-line"><label>Producto<select data-purchase-product required>'+productOptions+'</select></label><label>Variante<select data-purchase-variant disabled><option value="">Selecciona producto</option></select></label><label>Cantidad<input data-purchase-quantity type="number" min="1" step="1" value="1" required></label><label>Costo unitario COP<input data-purchase-cost type="number" min="0" step="1" required></label></div>';const submitButton=form.querySelector("button.primary");if(submitButton)submitButton.textContent="Crear orden de compra";$("#cancel-purchase-edit").hidden=true;$("#purchase-lines").querySelectorAll(".purchase-line").forEach(wirePurchaseLine)};
 document.querySelectorAll("[data-send-purchase]").forEach(b=>b.onclick=async()=>{if(!window.confirm("¿Marcar esta orden como enviada al proveedor?"))return;b.disabled=true;const r=await db.from("purchase_orders").update({status:"sent",ordered_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",b.dataset.sendPurchase).eq("status","draft");b.disabled=false;if(r.error)return toast("No se pudo actualizar la orden: "+r.error.message);toast("Orden marcada como enviada.");await loadData()});document.querySelectorAll("[data-cancel-purchase]").forEach(b=>b.onclick=async()=>{if(!window.confirm("¿Cancelar esta orden? No se modificarán las existencias."))return;b.disabled=true;const r=await db.from("purchase_orders").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",b.dataset.cancelPurchase).in("status",["draft","sent"]);b.disabled=false;if(r.error)return toast("No se pudo cancelar la orden: "+r.error.message);toast("Orden cancelada.");await loadData()});document.querySelectorAll("[data-receive-purchase]").forEach(b=>b.onclick=async()=>{if(!window.confirm("¿Confirmas la recepción completa? Se sumarán al inventario las unidades pendientes de cada producto y variante."))return;b.disabled=true;const r=await db.rpc("receive_purchase_order",{p_purchase_order_id:b.dataset.receivePurchase});b.disabled=false;if(r.error)return toast("No se pudo recibir la compra: "+r.error.message);toast("Compra recibida e inventario actualizado.");await loadData()});document.querySelectorAll("[data-register-sale]").forEach(b=>b.onclick=async()=>{if(!window.confirm("¿Registrar esta solicitud como venta y descontar las existencias? Esta operación no se puede repetir."))return;b.disabled=true;const r=await db.rpc("register_sale_from_lead",{p_lead_id:b.dataset.registerSale});b.disabled=false;if(r.error)return toast("No se pudo registrar la venta: "+r.error.message);toast("Venta registrada e inventario descontado.");await loadData()});
 }
-async function start(){gate();const status=()=>$("#auth-error");try{db=await window.LAUS_NEON_READY;if(!db?.auth)throw Error("No se pudo inicializar el servicio de autenticación de Neon.");const form=$("#admin-login"),submit=form?.querySelector("button");if(!form||!submit)throw Error("No se pudo preparar el formulario de acceso.");form.onsubmit=async e=>{e.preventDefault();const data=new FormData(form),err=status();submit.disabled=true;if(err)err.textContent="Validando credenciales…";try{const result=await db.auth.signIn.email({email:String(data.get("email")||"").trim(),password:String(data.get("password")||"")});if(result?.error)throw result.error;const session=await db.auth.getSession();adminUser=session?.data?.user||session?.user;if(!adminUser)throw Error("Neon no devolvió una sesión válida.");if(err)err.textContent="Acceso validado. Cargando información…";await loadData();$("#admin-auth-gate")?.remove()}catch(error){const message=error?.message||"No fue posible completar el acceso.";if(err?.isConnected)err.textContent=message;toast("No se pudo abrir LAU'S STUDIO: "+message)}finally{submit.disabled=false}};const session=await db.auth.getSession();const user=session?.data?.user||session?.user;if(user){adminUser=user;try{await loadData();$("#admin-auth-gate")?.remove()}catch(error){const err=status();if(err)err.textContent="Sesión reconocida, pero el panel no pudo cargar sus datos: "+(error?.message||"Error desconocido");toast("No se pudo cargar el panel. Revisa la conexión y los permisos de Neon.")}}}catch(error){const err=status();if(err)err.textContent="No se pudo conectar con Neon Auth: "+(error?.message||"Error desconocido");toast("Servicio de acceso no disponible. "+(error?.message||""))}$("#logout-admin")?.addEventListener("click",async()=>{try{await db?.auth?.signOut()}finally{location.href="./index.html"}})}
+async function authorizeAdmin(user){
+ if(!user?.id)throw Error("login_required");
+ const profile=await window.LAUS_REQUIRE_ADMIN_PROFILE(db,user);
+ adminUser=user;
+ await loadData();
+ document.body.classList.add("admin-authorized");
+ const shell=$(".shell");shell?.removeAttribute("inert");shell?.setAttribute("aria-hidden","false");
+ $("#admin-auth-gate")?.remove();
+ return profile;
+}
+async function start(){
+ gate();
+ document.body.classList.remove("admin-authorized","admin-auth-ready");
+ const shell=$(".shell");shell?.setAttribute("inert","");shell?.setAttribute("aria-hidden","true");
+ const status=()=>$("#auth-error");
+ const showError=(error,prefix="")=>{const message=error?.message||"No fue posible completar el acceso.";const friendly=message==="admin_required"?"Esta cuenta no tiene permisos administrativos en LAU'S.":message==="login_required"?"Inicia sesión con una cuenta autorizada.":message;const err=status();if(err)err.textContent=prefix+friendly;};
+ try{
+  db=await window.LAUS_NEON_READY;
+  if(!db?.auth)throw Error("No se pudo inicializar el servicio de autenticación de Neon.");
+  const form=$("#admin-login"),submit=form?.querySelector("button");
+  if(!form||!submit)throw Error("No se pudo preparar el formulario de acceso.");
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   const data=new FormData(form),err=status();
+   submit.disabled=true;
+   if(err)err.textContent="Validando credenciales…";
+   try{
+    const result=await db.auth.signIn.email({email:String(data.get("email")||"").trim(),password:String(data.get("password")||"")});
+    if(result?.error)throw result.error;
+    const session=await db.auth.getSession();
+    const user=session?.data?.user||session?.user;
+    if(!user)throw Error("Neon no devolvió una sesión válida.");
+    if(err)err.textContent="Comprobando permisos administrativos…";
+    await authorizeAdmin(user);
+   }catch(error){showError(error);}
+   finally{submit.disabled=false;}
+  };
+  const session=await db.auth.getSession();
+  const user=session?.data?.user||session?.user;
+  if(user){
+   try{await authorizeAdmin(user);}
+   catch(error){showError(error,"Sesión detectada. ");}
+  }
+ }catch(error){showError(error,"No se pudo conectar con Neon Auth: ");}
+ $("#logout-admin")?.addEventListener("click",async()=>{
+  document.body.classList.remove("admin-authorized");
+  const shell=$(".shell");shell?.setAttribute("inert","");shell?.setAttribute("aria-hidden","true");
+  adminUser=null;
+  try{await db?.auth?.signOut()}finally{location.href="./index.html"}
+ });
+}
 $("#add-product").onclick=()=>{const form=$("#product-form");form.reset();form.elements.id.value="";form.elements.stock.disabled=false;$("#product-variant-list").innerHTML="";$("#product-modal h2").textContent="Nuevo producto";form.querySelector("button.primary").textContent="Guardar producto";$("#product-modal").showModal()};$("#add-product-variant")?.addEventListener("click",()=>appendProductVariantRow());
 $("#product-modal-close")?.addEventListener("click",()=>$("#product-modal").close());
 $("#product-form").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,submit=form.querySelector("button.primary"),d=new FormData(form),recordId=String(d.get("id")||""),name=String(d.get("name")||"").trim(),reference=String(d.get("reference")||"").trim(),categoryName=String(d.get("category")||"").trim(),brandName=String(d.get("brand_name")||"").trim(),slug=(name+"-"+reference).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),variantRows=[...$("#product-variant-list").querySelectorAll(".product-variant-row")],variants=variantRows.map((row,index)=>({id:row.querySelector("[data-variant-id]").value||null,variant_type:row.querySelector("[data-variant-type]").value,label:row.querySelector("[data-variant-label]").value.trim(),sku:row.querySelector("[data-variant-sku]").value.trim()||null,sort_order:index,is_active:row.querySelector("[data-variant-active]").checked})).filter(v=>v.label);

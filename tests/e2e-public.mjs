@@ -120,6 +120,39 @@ try {
   await page.goto(adminUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.locator("#admin-login").waitFor({ state: "visible", timeout: 30000 });
   assert.ok(await page.locator("#admin-auth-gate").isVisible(), "El panel debe quedar detrás de la puerta de autenticación.");
+  const adminGateState = await page.locator(".shell").evaluate(node => ({
+    visibility: getComputedStyle(node).visibility,
+    inert: node.hasAttribute("inert"),
+    ariaHidden: node.getAttribute("aria-hidden"),
+    authorized: document.body.classList.contains("admin-authorized")
+  }));
+  assert.equal(adminGateState.visibility, "hidden", "El panel no debe mostrarse detrás de la pantalla de acceso.");
+  assert.equal(adminGateState.inert, true, "El panel debe permanecer inerte hasta validar la cuenta administrativa.");
+  assert.equal(adminGateState.ariaHidden, "true", "El panel debe permanecer oculto para tecnologías de asistencia.");
+  assert.equal(adminGateState.authorized, false, "No debe existir autorización administrativa sin sesión.");
+  
+  // A valid Neon session without an admin profile must still be rejected.
+  await page.route("**/assets/neon-client.js", route => route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: `window.LAUS_NEON_READY = Promise.resolve({ auth: { getSession: async () => ({ data: { user: { id: "non-admin-user" } } }), signOut: async () => {} } }); window.LAUS_REQUIRE_ADMIN_PROFILE = async () => { throw new Error("admin_required"); };`
+  }));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator("#auth-error").waitFor({ state: "visible", timeout: 10000 });
+  await page.waitForFunction(
+    () => document.querySelector("#auth-error")?.textContent.includes("no tiene permisos administrativos"),
+    null,
+    { timeout: 10000 }
+  );
+  const nonAdminGateState = await page.locator(".shell").evaluate(node => ({
+    visibility: getComputedStyle(node).visibility,
+    inert: node.hasAttribute("inert"),
+    authorized: document.body.classList.contains("admin-authorized")
+  }));
+  assert.equal(nonAdminGateState.visibility, "hidden", "Una sesión sin perfil admin no debe revelar el panel.");
+  assert.equal(nonAdminGateState.inert, true, "Una sesión sin perfil admin no debe activar el panel.");
+  assert.equal(nonAdminGateState.authorized, false, "Una sesión sin perfil admin no debe obtener autorización.");
+
 
   await page.setViewportSize({ width: 390, height: 844 });
   const adminDimensions = await page.evaluate(() => ({
